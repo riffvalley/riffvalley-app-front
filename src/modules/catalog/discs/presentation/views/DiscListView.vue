@@ -944,31 +944,35 @@ onUnmounted(() => {
   align-items: start;
 }
 
-/* Móvil: una sola fila que se desliza en horizontal (llega hasta el borde de la pantalla) */
+/* Móvil: los seis modos en una rejilla de dos columnas, todos visibles sin scroll horizontal.
+   Con tres columnas «Todos los discos (7740)» ocupaba tres líneas y la píldora se deformaba. */
 .filters-wrap {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Todas las filas de la misma altura, aunque solo algún botón lleve contador en dos líneas. */
+  grid-auto-rows: 1fr;
   gap: 0.5rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  margin-inline: -1rem;
-  padding: 0.5rem 1rem 0.75rem;
-}
-
-.filters-wrap::-webkit-scrollbar {
-  display: none;
 }
 
 .filters-wrap label {
   /* Contiene el radio oculto (sr-only es absoluto): si no, ensancha la página en móvil */
   position: relative;
-  flex-shrink: 0;
-  white-space: nowrap;
-  scroll-snap-align: start;
-  scroll-margin-inline: 1rem;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  min-width: 0;
+  min-height: 2.75rem;
+  /* Con dos líneas, una píldora totalmente redonda se ve deformada: esquinas algo menos redondas. */
+  border-radius: 1rem;
+  padding-inline: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* En móvil el contador baja a su propia línea, algo más pequeño. */
+.filters-wrap label > span {
+  font-size: 0.75rem;
 }
 
 @media (min-width: 640px) {
@@ -976,11 +980,20 @@ onUnmounted(() => {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    overflow-x: visible;
-    margin-inline: 0;
-    padding: 0;
     align-items: center;
     gap: 0.5rem;
+  }
+
+  .filters-wrap label {
+    display: block;
+    min-height: 0;
+    border-radius: 9999px;
+    padding-inline: 1rem;
+    white-space: nowrap;
+  }
+
+  .filters-wrap label > span {
+    font-size: inherit;
   }
 }
 
