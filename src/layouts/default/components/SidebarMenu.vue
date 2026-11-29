@@ -8,7 +8,7 @@
     <div class="p-5 flex items-center gap-3 shrink-0 pl-6 bg-rv-navy">
       <img src="/LOGO-RIFF-VALLEY.svg" class="w-8 h-8 drop-shadow-sm" />
 
-      <div class="flex items-baseline gap-1 relative top-[1px]">
+      <div class="flex items-baseline gap-1 relative top-[1px] whitespace-nowrap">
         <span class="font-brand text-3xl tracking-wide opacity-90 drop-shadow-sm">
           RIFF VALLEY
         </span>
@@ -17,10 +17,11 @@
           app
         </span>
 
+        <!-- La etiqueta BETA va debajo, alineada a la derecha: al lado del nombre lo partía en dos líneas. -->
         <span
           v-if="isBetaEnvironment"
           data-testid="beta-environment-badge"
-          class="ml-1 inline-flex shrink-0 items-center rounded-full border border-rv-pink bg-white px-1.5 py-0.5 text-[10px] font-bold leading-none tracking-wider text-rv-navy"
+          class="absolute right-0 top-full inline-flex items-center rounded-full border border-rv-pink bg-white px-1 py-0.5 text-[8px] font-bold leading-none tracking-wider text-rv-navy"
         >
           BETA
         </span>
