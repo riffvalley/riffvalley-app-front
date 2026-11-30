@@ -395,6 +395,15 @@ const routes: Array<RouteRecordRaw> = [
   },
 ];
 
+if (import.meta.env.DEV) {
+  routes.push({
+    path: "/__preview/public-profile",
+    name: "PublicProfilePreview",
+    component: () =>
+      import("@/modules/community/public-profile/presentation/views/PublicProfilePreviewView.vue"),
+  });
+}
+
 const router = createRouter({
   history: createWebHistory(),
   routes,
@@ -440,6 +449,8 @@ router.beforeEach(async (to) => {
   if (isMaintenance && to.name !== "Maintenance") {
     return { name: "Maintenance" };
   }
+
+  if (import.meta.env.DEV && to.name === "PublicProfilePreview") return true;
 
   const authStatus = await authStore.initializeAuth();
   if (authStatus === "error") {

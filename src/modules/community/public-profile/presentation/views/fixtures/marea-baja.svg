@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f5a5a0"/><stop offset="1" stop-color="#4a355f"/></linearGradient></defs>
+  <rect width="400" height="400" fill="url(#sky)"/><circle cx="280" cy="116" r="66" fill="#f8d49b"/>
+  <path d="M0 255c62-26 94 30 151 4s93-24 137 2 77 27 112 6v133H0Z" fill="#253852"/>
+  <path d="M0 297c48-20 91 18 148 0s98-12 144 9 75 20 108 4M0 334c64-18 107 13 158-1s100-4 145 12 64 14 97 4" fill="none" stroke="#b9c4cc" stroke-width="5" opacity=".75"/>
+  <text x="28" y="54" fill="#fff7ed" font-family="Georgia,serif" font-size="24" letter-spacing="5">MAREA BAJA</text>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs><linearGradient id="noise" x2="1" y2="1"><stop stop-color="#ed635d"/><stop offset=".5" stop-color="#af315e"/><stop offset="1" stop-color="#321c4f"/></linearGradient></defs>
+  <rect width="400" height="400" fill="url(#noise)"/>
+  <path d="M0 90 195 34l205 56v64l-205-54L0 154Zm0 101 195-54 205 54v63l-205-53L0 254Zm0 100 195-52 205 52v75H0Z" fill="#171a38" opacity=".85"/>
+  <path d="M31 37v326M79 24v352M127 12v376M175 6v388M223 8v384M271 16v368M319 29v342M367 46v308" stroke="#f7b7a9" stroke-width="2" opacity=".6"/>
+  <text x="25" y="56" fill="#fff4e9" font-family="Georgia,serif" font-size="25" letter-spacing="5">RUIDO BLANCO</text>
+</svg>

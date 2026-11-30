@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs><linearGradient id="frost" x2="0" y2="1"><stop stop-color="#dce5e4"/><stop offset="1" stop-color="#658c9a"/></linearGradient></defs>
+  <rect width="400" height="400" fill="url(#frost)"/><circle cx="200" cy="157" r="82" fill="#f4eee3" opacity=".82"/>
+  <path d="M0 251 85 192l68 52 70-73 88 79 89-55v205H0Z" fill="#304e61"/>
+  <path d="m52 216 33-24 34 26-31-11Zm122 3 49-48 50 45-50-20Zm130 13 38-24 34 21-35-11Z" fill="#f4eee3"/>
+  <path d="M37 306c81-20 150 16 237-5s107-9 126-1" fill="none" stroke="#d1e2df" stroke-width="4" opacity=".7"/>
+  <text x="25" y="54" fill="#243b4c" font-family="Georgia,serif" font-size="23" letter-spacing="4">CASA DE INVIERNO</text>
+</svg>
