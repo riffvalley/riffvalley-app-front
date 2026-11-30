@@ -7,7 +7,7 @@ import {
   getDiscListDayRange,
 } from "@/modules/catalog/discs/application/discListDateFilters";
 import { getDiscListPage } from "@/modules/catalog/discs/api/discList";
-import { TodayReleasesModal } from "@/modules/catalog/calendar";
+import { isFoundDisc, TodayReleasesModal } from "@/modules/catalog/calendar";
 
 // Fecha fijada al montar: basta para una visita; al recargar se recalcula.
 const today = new Date();
@@ -21,6 +21,8 @@ const monthLabel = computed(() => `${MONTHS[today.getMonth()]} ${today.getFullYe
 
 // Cuántos discos salen hoy, de todos los géneros y países: «Novedades de hoy»
 // no usa tus filtros, así que el número coincide con lo que verá al entrar.
+// Solo cuenta los encontrados (con portada), igual que el modal: el total del
+// servidor incluiría también los de «Discos en Revisión».
 // null = todavía no se sabe (cargando o error): el acceso funciona igual.
 const todayCount = ref<number | null>(null);
 // «Novedades de hoy» no cambia de página: abre el día de hoy del Calendario en un modal.
@@ -36,9 +38,10 @@ onMounted(async () => {
       genreIds: [],
       countryId: "",
       offset: 0,
-      limit: 1,
+      // Máximo que admite /discs/list; un día no llega ni de lejos a 100 discos.
+      limit: 100,
     });
-    todayCount.value = page.totalItems;
+    todayCount.value = page.data.filter((disc) => isFoundDisc(disc)).length;
   } catch {
     todayCount.value = null;
   }

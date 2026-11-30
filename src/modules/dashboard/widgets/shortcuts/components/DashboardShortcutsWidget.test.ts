@@ -7,6 +7,7 @@ const { getDiscListPage } = vi.hoisted(() => ({ getDiscListPage: vi.fn() }));
 vi.mock("@/modules/catalog/discs/api/discList", () => ({ getDiscListPage }));
 vi.mock("@/modules/identity/auth", () => ({ useAuthStore: () => ({ userId: "user-1" }) }));
 vi.mock("@/modules/catalog/calendar", () => ({
+  isFoundDisc: (disc: { image?: string | null }) => Boolean(disc.image),
   TodayReleasesModal: {
     name: "TodayReleasesModal",
     emits: ["close", "count-changed"],
@@ -20,7 +21,17 @@ describe("DashboardShortcutsWidget", () => {
     // Jueves 26 de noviembre de 2026.
     vi.setSystemTime(new Date(2026, 10, 26, 12));
     getDiscListPage.mockReset();
-    getDiscListPage.mockResolvedValue({ data: [], totalItems: 3, totalPages: 3, currentPage: 1, limit: 1 });
+    getDiscListPage.mockResolvedValue({
+      data: [
+        { id: "d-1", image: "a.jpg" },
+        { id: "d-2", image: "b.jpg" },
+        { id: "d-3", image: "c.jpg" },
+      ],
+      totalItems: 3,
+      totalPages: 1,
+      currentPage: 1,
+      limit: 100,
+    });
   });
 
   afterEach(() => {
@@ -82,9 +93,27 @@ describe("DashboardShortcutsWidget", () => {
         dateRange: ["2026-11-26T00:00:00.000Z", "2026-11-26T23:59:59.999Z"],
         genreIds: [],
         countryId: "",
-        limit: 1,
+        limit: 100,
       }),
     );
+  });
+
+  it("does not count today's discs that are still under review (no cover)", async () => {
+    getDiscListPage.mockResolvedValue({
+      data: [
+        { id: "d-1", image: "a.jpg" },
+        { id: "d-2", image: null },
+        { id: "d-3", image: "" },
+      ],
+      totalItems: 3,
+      totalPages: 1,
+      currentPage: 1,
+      limit: 100,
+    });
+    const wrapper = mountWidget();
+    await flushPromises();
+
+    expect(wrapper.get('[data-test="shortcut-hoy"]').text()).toContain("1 disco · 26 nov");
   });
 
   it("says there is nothing new today instead of linking to an empty list", async () => {

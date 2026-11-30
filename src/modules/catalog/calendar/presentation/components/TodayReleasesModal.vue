@@ -7,6 +7,7 @@ import { hasMinimumRole } from "@/modules/identity/shared";
 import { usePageScrollLock } from "@/composables/usePageScrollLock";
 import { getDiscListDayRange } from "@/modules/catalog/discs/application/discListDateFilters";
 import { formatCalendarDate } from "../utils/calendarViewUtils";
+import { isFoundDisc } from "../../application/foundDiscs";
 import DiscComponent from "./DiscComponent.vue";
 import DiscComponentBaby from "./DiscComponentBaby.vue";
 import CalendarDayTools from "./CalendarDayTools.vue";
@@ -15,6 +16,8 @@ import CalendarDayTools from "./CalendarDayTools.vue";
  * «Novedades de hoy» del Dashboard: el desplegable del día de hoy del Calendario,
  * ya abierto y dentro de un modal. Los roles altos ven las tarjetas editables
  * del Calendario y sus herramientas; el resto, las del Calendario baby.
+ * Solo salen los discos encontrados (con portada): los de «Discos en Revisión»
+ * se siguen viendo y corrigiendo desde el Calendario.
  */
 const emit = defineEmits<{ close: []; "count-changed": [count: number] }>();
 
@@ -37,7 +40,9 @@ async function load(): Promise<void> {
   try {
     // 200 basta de sobra para un día; es el mismo tamaño de página que el Calendario.
     const response = await getDiscsDated(200, 0, [...todayRange]);
-    const discs = response.data.flatMap((group: any) => group.discs);
+    const discs = response.data
+      .flatMap((group: any) => group.discs)
+      .filter((disc: any) => isFoundDisc(disc));
     discs.forEach((disc: any) => {
       disc.genreId = disc.genre?.id ?? "";
     });

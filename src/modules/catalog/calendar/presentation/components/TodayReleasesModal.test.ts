@@ -32,8 +32,8 @@ describe("TodayReleasesModal", () => {
         {
           releaseDate: "2026-11-26T00:00:00.000Z",
           discs: [
-            { id: "d-1", name: "Uno", genre: { id: "g-1" }, artist: { name: "A" } },
-            { id: "d-2", name: "Dos", genre: null, artist: { name: "B" } },
+            { id: "d-1", name: "Uno", image: "uno.jpg", genre: { id: "g-1" }, artist: { name: "A" } },
+            { id: "d-2", name: "Dos", image: "dos.jpg", genre: null, artist: { name: "B" } },
           ],
         },
       ],
@@ -95,6 +95,29 @@ describe("TodayReleasesModal", () => {
 
     expect(wrapper.findAll('[data-test="full-disc"]')).toHaveLength(1);
     expect(wrapper.emitted("count-changed")!.at(-1)).toEqual([1]);
+  });
+
+  it("leaves out discs under review (no cover); the Calendar keeps showing them", async () => {
+    auth.role = "superadmin";
+    getDiscsDated.mockResolvedValue({
+      data: [
+        {
+          releaseDate: "2026-11-26T00:00:00.000Z",
+          discs: [
+            { id: "d-1", name: "Uno", image: "uno.jpg", genre: null, artist: { name: "A" } },
+            { id: "d-2", name: "Sin portada", image: null, genre: null, artist: { name: "B" } },
+            { id: "d-3", name: "Vacía", image: "", genre: null, artist: { name: "C" } },
+          ],
+        },
+      ],
+      totalItems: 3,
+    });
+    const wrapper = mountModal();
+    await flushPromises();
+
+    expect(wrapper.findAll('[data-test="full-disc"]')).toHaveLength(1);
+    expect(wrapper.text()).toContain("1 disco");
+    expect(wrapper.emitted("count-changed")).toEqual([[1]]);
   });
 
   it("says there is nothing new today when the day is empty", async () => {
