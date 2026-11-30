@@ -24,17 +24,17 @@ Los ejemplos describen el código actual; algunos estilos legacy son inconsisten
 
 La fuente de estas extensiones es [tailwind.config.js](../tailwind.config.js). Los valores de marca identifican la paleta existente; no implican que cada color sea apropiado para texto pequeño sobre cualquier fondo.
 
-| Nombre disponible | Valor | Uso observado |
-|---|---|---|
-| `rv-pink` | `#e46e8a` | Acento de marca, enlaces, foco y estados seleccionados. |
-| `rv-purple` | `#b0669f` | Acento/acción y gradientes de marca. |
-| `rv-blue` | `#0064d6` | Acciones y visualización de Mundo musical. |
-| `rv-blueDark` | `#00309b` | Color corporativo oscuro, también usado en foco. |
-| `rv-navy` | `#00021f` | Identidad oscura, badges y elementos gráficos. |
-| `rv-white` | `#ffffff` | Color de marca disponible. |
-| `rv-darkBg` | `#00021f` | Fondo oscuro. |
-| `rv-darkCard` | `#404157` | Tarjeta oscura. |
-| `rv-darkSurface` | `#2a2b3d` | Superficie oscura. |
+| Nombre disponible | Valor     | Uso observado                                           |
+| ----------------- | --------- | ------------------------------------------------------- |
+| `rv-pink`         | `#e46e8a` | Acento de marca, enlaces, foco y estados seleccionados. |
+| `rv-purple`       | `#b0669f` | Acento/acción y gradientes de marca.                    |
+| `rv-blue`         | `#0064d6` | Acciones y visualización de Mundo musical.              |
+| `rv-blueDark`     | `#00309b` | Color corporativo oscuro, también usado en foco.        |
+| `rv-navy`         | `#00021f` | Identidad oscura, badges y elementos gráficos.          |
+| `rv-white`        | `#ffffff` | Color de marca disponible.                              |
+| `rv-darkBg`       | `#00021f` | Fondo oscuro.                                           |
+| `rv-darkCard`     | `#404157` | Tarjeta oscura.                                         |
+| `rv-darkSurface`  | `#2a2b3d` | Superficie oscura.                                      |
 
 También existen `bg-rv-gradient` (`#e46e8a` → `#b0669f` → `#0064d6`), `font-brand` (Skaters) y `shadow-rv` (`0 10px 30px rgba(0,0,0,0.35)`). `rounded-primary` vale `0.5rem`. No se ha observado una escala propia de espaciado en `tailwind.config.js`; se usan las utilidades estándar Tailwind existentes en el proyecto.
 
@@ -58,19 +58,19 @@ La hoja global [style.css](../src/style.css) conserva estilos genéricos de enla
 
 No se observa una capa global de custom properties CSS por tema ni clases Tailwind actuales llamadas así. Sí existen variables locales puntuales, por ejemplo `--pill-*` en `DiscFilters.vue` y un fallback `--rv-navy` en `SearchableSelect.vue`; no representan un vocabulario semántico completo compartido. Para evitar duplicar la paleta o los pares de clases, cualquier implementación futura debe asignar estos roles a los colores existentes antes de añadir valores nuevos:
 
-| Nombre propuesto | Responsabilidad | Estado |
-|---|---|---|
-| `--rv-bg-canvas` | Fondo principal de página. | Pendiente de decisión y mapeo por tema. |
-| `--rv-bg-surface` | Tarjeta/panel base. | Pendiente. |
-| `--rv-bg-elevated` | Modal o superficie visualmente elevada. | Pendiente. |
-| `--rv-text-primary` | Texto principal. | Pendiente. |
-| `--rv-text-secondary` | Texto auxiliar/menos prominente. | Pendiente. |
-| `--rv-border` | Bordes y separadores. | Pendiente. |
-| `--rv-action-primary` | Acción primaria de marca. | Pendiente; reutilizar rosa/morado/azul existentes según el patrón aprobado. |
-| `--rv-action-secondary` | Acción secundaria/neutral. | Pendiente. |
-| `--rv-interactive-hover` | Superficie de hover. | Pendiente. |
-| `--rv-focus-ring` | Indicador de foco visible. | Pendiente; el foco no puede desaparecer mientras se decide. |
-| `--rv-state-success`, `--rv-state-warning`, `--rv-state-error` | Colores semánticos de estado. | Pendientes; mantener además texto/icono o etiqueta. |
+| Nombre propuesto                                               | Responsabilidad                         | Estado                                                                      |
+| -------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------- |
+| `--rv-bg-canvas`                                               | Fondo principal de página.              | Pendiente de decisión y mapeo por tema.                                     |
+| `--rv-bg-surface`                                              | Tarjeta/panel base.                     | Pendiente.                                                                  |
+| `--rv-bg-elevated`                                             | Modal o superficie visualmente elevada. | Pendiente.                                                                  |
+| `--rv-text-primary`                                            | Texto principal.                        | Pendiente.                                                                  |
+| `--rv-text-secondary`                                          | Texto auxiliar/menos prominente.        | Pendiente.                                                                  |
+| `--rv-border`                                                  | Bordes y separadores.                   | Pendiente.                                                                  |
+| `--rv-action-primary`                                          | Acción primaria de marca.               | Pendiente; reutilizar rosa/morado/azul existentes según el patrón aprobado. |
+| `--rv-action-secondary`                                        | Acción secundaria/neutral.              | Pendiente.                                                                  |
+| `--rv-interactive-hover`                                       | Superficie de hover.                    | Pendiente.                                                                  |
+| `--rv-focus-ring`                                              | Indicador de foco visible.              | Pendiente; el foco no puede desaparecer mientras se decide.                 |
+| `--rv-state-success`, `--rv-state-warning`, `--rv-state-error` | Colores semánticos de estado.           | Pendientes; mantener además texto/icono o etiqueta.                         |
 
 Estos nombres son una propuesta documental, no tokens utilizables en CSS. Su posible adopción debe decidir si se implementan como custom properties, extensiones Tailwind o se mantienen las variantes locales existentes. No crear aliases en paralelo sin migración y consumidores justificados.
 
@@ -84,13 +84,13 @@ Estos nombres son una propuesta documental, no tokens utilizables en CSS. Su pos
 
 #### Escala de títulos
 
-| Uso | Clases |
-| --- | --- |
-| Título de página (`h1`) | `text-2xl sm:text-3xl font-extrabold tracking-tight text-rv-navy dark:text-white` |
-| Portada del dashboard (saludo) | `text-3xl md:text-4xl font-extrabold tracking-tight text-rv-navy dark:text-white` |
-| Título de modal o diálogo amplio | `text-xl sm:text-2xl font-extrabold tracking-tight text-rv-navy dark:text-white` |
-| Título de diálogo compacto (confirmaciones, formularios cortos) | `text-lg font-extrabold tracking-tight text-rv-navy dark:text-white` |
-| Título de widget o sección | `text-base font-bold` (o `text-sm font-bold` en cabeceras compactas) |
+| Uso                                                             | Clases                                                                            |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Título de página (`h1`)                                         | `text-2xl sm:text-3xl font-extrabold tracking-tight text-rv-navy dark:text-white` |
+| Portada del dashboard (saludo)                                  | `text-3xl md:text-4xl font-extrabold tracking-tight text-rv-navy dark:text-white` |
+| Título de modal o diálogo amplio                                | `text-xl sm:text-2xl font-extrabold tracking-tight text-rv-navy dark:text-white`  |
+| Título de diálogo compacto (confirmaciones, formularios cortos) | `text-lg font-extrabold tracking-tight text-rv-navy dark:text-white`              |
+| Título de widget o sección                                      | `text-base font-bold` (o `text-sm font-bold` en cabeceras compactas)              |
 
 - Los modales con CSS propio replican la escala de modal: `1.25rem/1.75rem`, `font-weight: 800`, `letter-spacing: -0.025em` y `1.5rem/2rem` desde `640px`.
 - Los iconos dentro de un título conservan su propio color; alineación y márgenes los decide cada vista.
@@ -114,21 +114,23 @@ Ejemplo real de tarjeta: `src/modules/identity/activity/overview/components/Acti
 
 Las siguientes rutas están fuera de `src/modules/dashboard/`. Se seleccionaron por variantes explícitas en código y se evaluaron estáticamente. No hubo navegador, captura ni contraste medido; la existencia de clases `dark:` prueba intención/cobertura implementada, no el resultado perceptual final.
 
-| Referencia | Patrón y ejemplo de código real | Cuándo reutilizarlo | Limitaciones conocidas |
-|---|---|---|---|
-| [AccessRequestModal.vue](../src/modules/identity/auth/login/components/AccessRequestModal.vue) | Modal/formulario: `bg-white dark:bg-rv-darkCard`, input `bg-white dark:bg-rv-darkSurface`, `border-gray-200 dark:border-white/10`, estados `disabled:*`, hover y ring de foco en CTA. | Campos etiquetados, modal de formulario o CTA con gradiente de marca. | Su botón de cierre elimina explícitamente el outline/ring; no copiar ese tratamiento de foco. El gradiente de botón usa hex fijos de marca/acción. |
-| [ActivityPeriodFilters.vue](../src/modules/identity/activity/components/ActivityPeriodFilters.vue) | Selector de período y fechas con activo/no activo, hover, `.dark`, `:focus-visible`, `color-scheme` y movimiento reducido. | Filtros, grupos de selección mutuamente exclusiva, fechas y estados activos. | Se implementa con clases locales CSS (`period-button`), no como componente compartido genérico. |
-| [ActivityMetricCard.vue](../src/modules/identity/activity/overview/components/ActivityMetricCard.vue) | Tarjeta con borde/superficie pareados, niveles de texto y panel `<details>` con hover/foco y colores específicos de tema. | Tarjetas de cifras y ayuda explicativa asociada. | Es una tarjeta de Identity/activity con su contrato; reutilizar su patrón, no importar internals en otras capacidades sin contrato/owner compartido. |
-| [UserNotesDialog.vue](../src/modules/identity/users/user-management/components/UserNotesDialog.vue) | Diálogo con superficie/input en claro y oscuro, separador, estados de botón y cierre por Escape/Tab. | Diálogos con formulario breve y ciclo de foco parecido. | Los estilos de parte del diálogo son CSS local; el botón de cierre no declara un estilo `:focus-visible` propio. |
-| [UserModal.vue](../src/components/UserModal.vue) | Badge de rol `bg-rv-navy dark:bg-rv-purple text-white`, con etiqueta textual. | Identificadores breves de rol/estado cuando el acento fijo está justificado y el texto mantiene contraste. | Pieza legacy compartida; no es una API de badge ni debe usarse para todos los estados. |
-| [UserStatisticsView.vue](../src/modules/identity/activity/overview/UserStatisticsView.vue) y [ActivityComparisonChart.vue](../src/modules/identity/activity/overview/components/ActivityComparisonChart.vue) | Superficies/textos de ambos temas, espera/error/actualización y empty state explícito en la tarjeta de gráfico, con `role="alert"`/`role="status"`. | Diseñar superficies, estados de carga/error y ausencia de valores. | Piezas de Identity/activity con estilos locales; adaptar datos/copy al owner. La revisión es estática. |
+| Referencia                                                                                                                                                                                                   | Patrón y ejemplo de código real                                                                                                                                                       | Cuándo reutilizarlo                                                                                        | Limitaciones conocidas                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [AccessRequestModal.vue](../src/modules/identity/auth/login/components/AccessRequestModal.vue)                                                                                                               | Modal/formulario: `bg-white dark:bg-rv-darkCard`, input `bg-white dark:bg-rv-darkSurface`, `border-gray-200 dark:border-white/10`, estados `disabled:*`, hover y ring de foco en CTA. | Campos etiquetados, modal de formulario o CTA con gradiente de marca.                                      | Su botón de cierre elimina explícitamente el outline/ring; no copiar ese tratamiento de foco. El gradiente de botón usa hex fijos de marca/acción.   |
+| [ActivityPeriodFilters.vue](../src/modules/identity/activity/components/ActivityPeriodFilters.vue)                                                                                                           | Selector de período y fechas con activo/no activo, hover, `.dark`, `:focus-visible`, `color-scheme` y movimiento reducido.                                                            | Filtros, grupos de selección mutuamente exclusiva, fechas y estados activos.                               | Se implementa con clases locales CSS (`period-button`), no como componente compartido genérico.                                                      |
+| [ActivityMetricCard.vue](../src/modules/identity/activity/overview/components/ActivityMetricCard.vue)                                                                                                        | Tarjeta con borde/superficie pareados, niveles de texto y panel `<details>` con hover/foco y colores específicos de tema.                                                             | Tarjetas de cifras y ayuda explicativa asociada.                                                           | Es una tarjeta de Identity/activity con su contrato; reutilizar su patrón, no importar internals en otras capacidades sin contrato/owner compartido. |
+| [UserNotesDialog.vue](../src/modules/identity/users/user-management/components/UserNotesDialog.vue)                                                                                                          | Diálogo con superficie/input en claro y oscuro, separador, estados de botón y cierre por Escape/Tab.                                                                                  | Diálogos con formulario breve y ciclo de foco parecido.                                                    | Los estilos de parte del diálogo son CSS local; el botón de cierre no declara un estilo `:focus-visible` propio.                                     |
+| Former `UserModal.vue`                                                                                                                                                                                       | Badge de rol `bg-rv-navy dark:bg-rv-purple text-white`, con etiqueta textual.                                                                                                         | Identificadores breves de rol/estado cuando el acento fijo está justificado y el texto mantiene contraste. | Componente retirado en PERF-03b; era una pieza legacy y no una API de badge.                                                                         |
+| [UserStatisticsView.vue](../src/modules/identity/activity/overview/UserStatisticsView.vue) y [ActivityComparisonChart.vue](../src/modules/identity/activity/overview/components/ActivityComparisonChart.vue) | Superficies/textos de ambos temas, espera/error/actualización y empty state explícito en la tarjeta de gráfico, con `role="alert"`/`role="status"`.                                   | Diseñar superficies, estados de carga/error y ausencia de valores.                                         | Piezas de Identity/activity con estilos locales; adaptar datos/copy al owner. La revisión es estática.                                               |
 
 ### Botones y controles
 
 **Implementado:** el código usa combinaciones de utilidades, no una API central de variantes. Ejemplo primario real en `src/modules/identity/activity/user-activity/UserActivityView.vue`:
 
 ```html
-class="rounded-lg bg-rv-pink px-4 py-2 text-sm font-semibold text-rv-navy transition-colors hover:bg-rv-pink/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-purple"
+class="rounded-lg bg-rv-pink px-4 py-2 text-sm font-semibold text-rv-navy transition-colors
+hover:bg-rv-pink/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2
+focus-visible:outline-rv-purple"
 ```
 
 Usar el botón cercano que corresponda al flujo y ajustar la variante de tema si la superficie exige cambio. Para controles secundarios, existe el selector de `ActivityPeriodFilters.vue` con estados no seleccionados, seleccionados, hover y focus. Un `<select>` o input debe conservar etiqueta accesible, tamaño utilizable, estado seleccionado y estilo visible en ambos temas.
@@ -140,19 +142,19 @@ Usar el botón cercano que corresponda al flujo y ajustar la variante de tema si
 - **Tarjetas:** parear fondo, borde y texto para cada tema; usar título y contenido con jerarquía. La utilidad `shadow-sm` aparece en tarjetas; no elevar cada bloque por defecto.
 - **Modales:** usar superficie clara/oscura, overlay que permita distinguir el diálogo, ancho/alto limitado y scroll interno cuando se requiera. Proveer nombre accesible, `aria-modal`, Escape/cierre y gestión/restauración de foco según el patrón del diálogo. El overlay negro translúcido tiene una función visual fija y no sustituye la adaptación de la superficie interior.
 - **Inputs:** asociar etiqueta y control, incluir placeholder solo como apoyo, estado de error textual y foco perceptible. Usar fondo/texto/borde/placeholder adecuados a cada tema y el patrón del formulario owner.
-- **Badges/indicadores:** no existe componente transversal de badge documentado. El badge de `UserModal.vue` y los indicadores textuales con punto en `UserManagementView.vue` son ejemplos contextuales, no una variante genérica oficial.
+- **Badges/indicadores:** no existe componente transversal de badge documentado. El antiguo badge de `UserModal.vue` y los indicadores textuales con punto en `UserManagementView.vue` son ejemplos contextuales, no una variante genérica oficial.
 
 ### Estados de interacción y contenido
 
-| Estado | Convención obligatoria | Patrón implementado de referencia |
-|---|---|---|
-| Hover | Diferencia perceptible sin borrar etiqueta ni contraste; no debe ser la única señal. | `ActivityPeriodFilters.vue`, `ActivityMetricCard.vue`. |
-| Focus | Indicador visible con contraste y separación suficientes; comprobar navegación con Tab/Shift+Tab. | `ActivityPeriodFilters.vue` (`:focus-visible`). |
-| Active/selected | Mantener un estado distinguible y, en controles de selección, exponerlo con semántica como `aria-pressed` cuando aplique. | `ActivityPeriodFilters.vue` usa clase `period-button--active` y `aria-pressed`. |
-| Disabled | Usar atributo `disabled` real cuando corresponda y mantener el motivo/estado comprensible; no depender solo de opacidad. | CTA del formulario en `AccessRequestModal.vue`; botón principal de `UserNotesDialog.vue`. |
-| Loading | Comunicar espera con texto/rol de estado o skeleton que no suplante la información accesible. | `UserStatisticsView.vue`; skeletons en `ActivityUserDailyCharts.vue`. |
-| Error | Explicar el problema en texto, marcarlo (`role="alert"` si es urgente) y ofrecer reintento cuando sea posible. | `UserStatisticsView.vue`; feedback inline en `AccessRequestModal.vue`. |
-| Empty/success | Diferenciar ausencia de datos de carga/error y expresar éxito en texto/estado accesible. | `ActivityComparisonChart.vue` para datos vacíos; `AccessRequestModal.vue` para éxito. |
+| Estado          | Convención obligatoria                                                                                                    | Patrón implementado de referencia                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Hover           | Diferencia perceptible sin borrar etiqueta ni contraste; no debe ser la única señal.                                      | `ActivityPeriodFilters.vue`, `ActivityMetricCard.vue`.                                    |
+| Focus           | Indicador visible con contraste y separación suficientes; comprobar navegación con Tab/Shift+Tab.                         | `ActivityPeriodFilters.vue` (`:focus-visible`).                                           |
+| Active/selected | Mantener un estado distinguible y, en controles de selección, exponerlo con semántica como `aria-pressed` cuando aplique. | `ActivityPeriodFilters.vue` usa clase `period-button--active` y `aria-pressed`.           |
+| Disabled        | Usar atributo `disabled` real cuando corresponda y mantener el motivo/estado comprensible; no depender solo de opacidad.  | CTA del formulario en `AccessRequestModal.vue`; botón principal de `UserNotesDialog.vue`. |
+| Loading         | Comunicar espera con texto/rol de estado o skeleton que no suplante la información accesible.                             | `UserStatisticsView.vue`; skeletons en `ActivityUserDailyCharts.vue`.                     |
+| Error           | Explicar el problema en texto, marcarlo (`role="alert"` si es urgente) y ofrecer reintento cuando sea posible.            | `UserStatisticsView.vue`; feedback inline en `AccessRequestModal.vue`.                    |
+| Empty/success   | Diferenciar ausencia de datos de carga/error y expresar éxito en texto/estado accesible.                                  | `ActivityComparisonChart.vue` para datos vacíos; `AccessRequestModal.vue` para éxito.     |
 
 Los colores corporativos y de proveedores pueden usarse cuando su identidad sea relevante. No se reemplazan por recomendaciones genéricas de detector. Revisar contraste en el fondo real, incluir señales no cromáticas (texto, icono, forma o etiqueta) y documentar excepciones gráficas fijas.
 

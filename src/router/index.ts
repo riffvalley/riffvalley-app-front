@@ -40,6 +40,13 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true },
   },
   {
+    path: "/profile/:userId",
+    name: "PublicUserProfile",
+    component: () =>
+      import("@/modules/community/public-profile/presentation/views/PublicProfileModal.vue"),
+    meta: { requiresAuth: true },
+  },
+  {
     path: "/activity",
     name: "Activity",
     component: () => import("@/modules/activity/presentation/views/ActivityView.vue"),
