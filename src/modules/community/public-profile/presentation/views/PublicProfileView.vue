@@ -73,9 +73,7 @@ function medalTier(position: number): string {
 </script>
 
 <template>
-  <main
-    class="mx-auto w-full max-w-7xl px-4 py-6 text-gray-900 dark:text-gray-100 sm:px-6 sm:py-8 lg:px-8"
-  >
+  <div class="w-full px-4 py-5 text-gray-900 dark:text-gray-100 sm:px-6 sm:py-6">
     <div v-if="!profileUser && loading" class="py-16 text-center" role="status" aria-live="polite">
       <span
         class="inline-flex items-center gap-3 text-sm font-medium text-gray-700 dark:text-gray-200"
@@ -93,7 +91,7 @@ function medalTier(position: number): string {
       <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">{{ error }}</p>
       <button
         type="button"
-        class="mt-4 min-h-10 rounded-lg bg-rv-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-rv-pink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-purple dark:bg-gray-200 dark:text-rv-navy dark:hover:bg-rv-pink dark:hover:text-white dark:focus-visible:outline-rv-pink"
+        class="mt-4 rounded-lg border-2 border-rv-navy bg-rv-navy px-4 py-2 text-sm font-semibold text-white transition hover:border-rv-pink hover:bg-rv-pink focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-pink"
         @click="emit('retry')"
       >
         Reintentar
@@ -110,7 +108,7 @@ function medalTier(position: number): string {
 
     <template v-else>
       <header
-        class="flex min-w-0 flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-5 dark:border-white/10 sm:gap-5 sm:pb-6"
+        class="flex min-w-0 flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-5 pr-12 dark:border-white/10 sm:gap-5"
       >
         <div class="flex min-w-0 items-center gap-4 sm:gap-5">
           <div
@@ -137,12 +135,12 @@ function medalTier(position: number): string {
             </svg>
           </div>
           <div class="min-w-0">
-            <h1
-              class="break-words text-2xl font-black leading-tight tracking-tight text-rv-navy dark:text-white sm:text-3xl"
+            <h2
+              class="break-words text-xl font-extrabold leading-tight tracking-tight text-rv-navy dark:text-white sm:text-2xl"
             >
               {{ profileUser.displayName }}
-            </h1>
-            <p class="mt-1 text-sm capitalize text-gray-600 dark:text-gray-300">
+            </h2>
+            <p class="mt-1 text-sm text-gray-600 first-letter:uppercase dark:text-gray-300">
               {{ joinedAtLabel(profileUser.joinedAt) }}
             </p>
           </div>
@@ -156,7 +154,7 @@ function medalTier(position: number): string {
             id="public-profile-period"
             :value="period"
             aria-label="Periodo del perfil"
-            class="min-h-9 rounded-lg border border-gray-300 bg-white px-3 py-1 text-sm font-semibold text-rv-navy shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-purple dark:border-white/20 dark:bg-rv-darkSurface dark:text-white dark:focus-visible:outline-rv-pink"
+            class="min-h-9 cursor-pointer rounded-full border border-gray-300 bg-white px-3 py-1 text-sm font-semibold text-rv-navy shadow-sm transition hover:border-rv-pink focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-pink dark:border-white/20 dark:bg-rv-darkCard dark:text-white"
             @change="changePeriod"
           >
             <option value="all">Todos los tiempos</option>
@@ -179,7 +177,7 @@ function medalTier(position: number): string {
         <p class="text-sm text-gray-700 dark:text-gray-200">{{ error }}</p>
         <button
           type="button"
-          class="mt-3 rounded-lg bg-rv-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-rv-pink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-purple dark:bg-gray-200 dark:text-rv-navy dark:hover:bg-rv-pink dark:hover:text-white dark:focus-visible:outline-rv-pink"
+          class="mt-3 rounded-lg border-2 border-rv-navy bg-rv-navy px-4 py-2 text-sm font-semibold text-white transition hover:border-rv-pink hover:bg-rv-pink focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-pink"
           @click="emit('retry')"
         >
           Reintentar
@@ -187,9 +185,9 @@ function medalTier(position: number): string {
       </div>
 
       <template v-else-if="profile">
-        <dl class="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-5">
+        <dl class="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-5">
           <div
-            class="min-w-0 rounded-2xl border border-white/60 bg-white/70 px-3 py-3 shadow-sm dark:border-white/10 dark:bg-white/5 sm:px-4"
+            class="min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-3 py-3 shadow-sm dark:border-white/10 dark:bg-white/5 sm:px-4"
           >
             <dt
               class="mb-2 text-xs font-bold uppercase tracking-wide text-gray-600 dark:text-gray-300"
@@ -201,7 +199,7 @@ function medalTier(position: number): string {
             </dd>
           </div>
           <div
-            class="min-w-0 rounded-2xl border border-white/60 bg-white/70 px-3 py-3 shadow-sm dark:border-white/10 dark:bg-white/5 sm:px-4"
+            class="min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-3 py-3 shadow-sm dark:border-white/10 dark:bg-white/5 sm:px-4"
           >
             <dt
               class="mb-2 text-xs font-bold uppercase tracking-wide text-gray-600 dark:text-gray-300"
@@ -217,7 +215,7 @@ function medalTier(position: number): string {
             </dd>
           </div>
           <div
-            class="min-w-0 rounded-2xl border border-white/60 bg-white/70 px-3 py-3 shadow-sm dark:border-white/10 dark:bg-white/5 sm:px-4"
+            class="min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-3 py-3 shadow-sm dark:border-white/10 dark:bg-white/5 sm:px-4"
           >
             <dt
               class="mb-2 text-xs font-bold uppercase tracking-wide text-gray-600 dark:text-gray-300"
@@ -229,7 +227,7 @@ function medalTier(position: number): string {
             </dd>
           </div>
           <div
-            class="min-w-0 rounded-2xl border border-white/60 bg-white/70 px-3 py-3 shadow-sm dark:border-white/10 dark:bg-white/5 sm:px-4"
+            class="min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-3 py-3 shadow-sm dark:border-white/10 dark:bg-white/5 sm:px-4"
           >
             <dt
               class="mb-2 text-xs font-bold uppercase tracking-wide text-gray-600 dark:text-gray-300"
@@ -241,7 +239,7 @@ function medalTier(position: number): string {
             </dd>
           </div>
           <div
-            class="min-w-0 rounded-2xl border border-white/60 bg-white/70 px-3 py-3 text-center shadow-sm dark:border-white/10 dark:bg-white/5 sm:px-4"
+            class="col-span-2 min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-3 py-3 text-center shadow-sm xl:col-span-1 dark:border-white/10 dark:bg-white/5 sm:px-4"
           >
             <dt
               class="mb-2 text-xs font-bold uppercase tracking-wide text-gray-600 dark:text-gray-300"
@@ -290,7 +288,7 @@ function medalTier(position: number): string {
         </div>
       </template>
     </template>
-  </main>
+  </div>
 </template>
 
 <style scoped>

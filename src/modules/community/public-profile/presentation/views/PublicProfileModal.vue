@@ -62,29 +62,29 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
 </script>
 
 <template>
+  <!-- Mismo patrón que el resto de modales (ficha de artista, mundo musical):
+       fondo oscuro con blur, superficie rounded-2xl con borde y botón de cerrar flotante. -->
   <div
-    class="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-2 backdrop-blur-sm sm:p-5"
+    class="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-2 backdrop-blur-sm sm:p-4"
+    data-test="public-profile-overlay"
+    @click.self="close"
   >
     <section
-      class="relative flex max-h-[96vh] w-full max-w-7xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-black/15 dark:bg-rv-darkBg dark:ring-white/10 sm:max-h-[92vh] sm:rounded-2xl"
+      class="relative flex max-h-[96dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white text-gray-900 shadow-2xl dark:border-white/10 dark:bg-rv-darkSurface dark:text-white sm:max-h-[92dvh]"
       role="dialog"
       aria-modal="true"
       :aria-label="profileQuery.data.value?.user.displayName ?? 'Perfil público'"
     >
-      <header
-        class="flex shrink-0 items-center justify-end gap-4 border-b border-gray-200 px-4 py-3 dark:border-white/10 sm:px-6"
+      <button
+        ref="closeButton"
+        type="button"
+        aria-label="Cerrar perfil"
+        class="absolute right-3 top-3 z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-0 bg-rv-navy p-0 text-white shadow-md transition hover:bg-rv-pink focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-pink"
+        @click="close"
       >
-        <button
-          ref="closeButton"
-          type="button"
-          aria-label="Cerrar perfil"
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rv-navy text-white transition-colors hover:bg-rv-pink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-purple dark:bg-gray-200 dark:text-rv-navy dark:hover:bg-rv-pink dark:hover:text-white dark:focus-visible:outline-rv-pink"
-          @click="close"
-        >
-          <span aria-hidden="true">×</span>
-        </button>
-      </header>
-      <div class="min-h-0 overflow-y-auto">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <PublicProfileView
           :profile="currentProfile"
           :profile-user="profileUser"

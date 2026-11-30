@@ -17,7 +17,7 @@ describe("PublicProfileView", () => {
       },
     });
 
-    expect(wrapper.get("h1").text()).toBe("listener_a");
+    expect(wrapper.get("h2").text()).toBe("listener_a");
     expect(wrapper.text()).toContain("Desde junio de 2021");
     expect(wrapper.text()).toContain("Discos votados");
     expect(wrapper.text()).toContain("42");
@@ -123,7 +123,7 @@ describe("PublicProfileView", () => {
       },
     });
 
-    expect(wrapper.get("h1").text()).toBe("listener_a");
+    expect(wrapper.get("h2").text()).toBe("listener_a");
     expect(wrapper.get('[role="status"]').text()).toContain("Cargando estadísticas de 2025");
     expect(wrapper.find("dl").exists()).toBe(false);
   });
