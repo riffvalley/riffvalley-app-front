@@ -15,7 +15,7 @@ Las estadísticas visibles provienen juntas de la respuesta seleccionada: discos
 
 Se conserva un solo mosaico asimétrico de favoritos, siempre titulado «Discos favoritos», sin selector propio ni mosaico histórico. Portadas, valores nulos/cero, colecciones vacías y atributos ausentes tienen estados explícitos. Favoritos y valoraciones recientes navegan a la ficha de disco existente. Tras cambiar una valoración desde esa ficha, el cierre del diálogo propaga el cambio y refresca la consulta consolidada activa.
 
-Comentarios, respuestas y votos enlazan avatar y nombre con `/profile/:userId`. La ruta está autenticada sin mínimo de rol, manteniendo el comportamiento de Atrás. Se eliminó el flujo anterior de `UserModal`, que consultaba el historial privado de otro usuario y podía provocar el error de permisos. La auditoría estática no encuentra en el perfil llamadas a `/rates/user/:userId/history`, `/public-profile/album-ranking` ni filtros temporales duplicados. El historial de actividad de la capacidad Activity (`/activity/history`) es independiente y se conserva.
+Comentarios, respuestas, votos y las filas de los dos rankings de «Top usuarios» del módulo Community enlazan con `/profile/:userId`. La ruta está autenticada sin mínimo de rol, manteniendo el comportamiento de Atrás. Se eliminó el flujo anterior de `UserModal`, que consultaba el historial privado de otro usuario y podía provocar el error de permisos. La auditoría estática no encuentra en el perfil llamadas a `/rates/user/:userId/history`, `/public-profile/album-ranking` ni filtros temporales duplicados. El historial de actividad de la capacidad Activity (`/activity/history`) es independiente y se conserva.
 
 ## Arquitectura y limpieza
 
@@ -49,5 +49,7 @@ El formateo global y ESLint global tampoco están limpios en la base de código 
 ## Aceptación y cierre
 
 El usuario confirmó la aceptación visual y funcional de PERF-03a/03b el 2026-11-30 y solicitó estos últimos detalles, ya conservados: nombre junto al avatar, posición centrada, sin total de usuarios ni `#`, medallas de podio coherentes con Top Discs y eliminación del título visible «Perfil musical». PERF-03a y PERF-03b quedan completadas; PERF-04 cierra PERF. La limitación global de Vitest se documenta por separado y no constituye un defecto del perfil.
+
+Como ajuste posterior al cierre, las filas de Top usuarios en las pestañas de discos y portadas se hicieron enlaces al perfil público, con foco de teclado visible y cobertura de navegación en `DashboardCommunityWidget.test.ts`.
 
 La rama se publica en `origin/feat/perf-03a-public-user-profile`; no se integra en `beta` ni se despliega.

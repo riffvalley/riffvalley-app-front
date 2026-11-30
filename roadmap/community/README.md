@@ -9,3 +9,5 @@ La iniciativa PERF quedó completada y aceptada visual y funcionalmente por el u
 - [PERF-04 — Auditoría final y cierre](perf-04-public-profile-closeout.md): contrato, permisos, consultas, limpieza, resultado de pruebas y publicación de la rama.
 
 La integración usa exclusivamente `GET /api/users/:userId/public-profile?period=YYYY|all`, según `riffvalley-app-back/roadmap/community/perf-public-profile-api.md` (referencias backend `d4c6ccd` y `07b9b70`). No se consume el historial privado de usuarios ajenos ni el endpoint legacy de ranking anual.
+
+Las filas de «Top usuarios» en los rankings comunitarios de discos y portadas también navegan a este perfil.

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
+import { RouterLink } from "vue-router";
 import { useQueryClient } from "@tanstack/vue-query";
 import DashboardCommunityStatsModal from "./DashboardCommunityStatsModal.vue";
 import { prefetchCommunityDashboardStats } from "@/app/communityDashboardStats";
@@ -189,14 +190,18 @@ async function closeCommunityStatsModal(): Promise<void> {
             <p v-if="topUsersByRates.length === 0" class="text-gray-400 dark:text-gray-300 italic text-xs text-center py-3">No hay datos</p>
             <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-x-2">
               <ul v-for="(col, colIdx) in topUsersByRatesColumns" :key="colIdx">
-                <li v-for="entry in col" :key="entry.user.user.id"
-                  class="flex items-center gap-1.5 py-1 px-1.5 rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 transition-colors min-w-0">
+                <li v-for="entry in col" :key="entry.user.user.id">
+                  <RouterLink
+                    :to="{ name: 'PublicUserProfile', params: { userId: entry.user.user.id } }"
+                    :aria-label="`Ver perfil de ${entry.user.user.username}`"
+                    class="flex min-w-0 items-center gap-1.5 rounded-lg px-1.5 py-1 transition-colors hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-purple dark:hover:bg-white/5 dark:focus-visible:outline-rv-pink">
                   <span class="text-xs w-4 text-center shrink-0" :aria-label="`Posición ${entry.index + 1}`">
                     <i v-if="entry.index < 3" class="fas fa-trophy" :class="trophyClasses[entry.index]" aria-hidden="true"></i>
                     <span v-else class="text-gray-400 dark:text-gray-300 text-xs">{{ entry.index + 1 }}</span>
                   </span>
                   <span class="text-left text-xs font-medium text-gray-800 dark:text-gray-200 truncate min-w-0 flex-1">{{ entry.user.user.username }}</span>
                   <span class="text-[10px] font-bold tabular-nums shrink-0 bg-gray-100 dark:bg-rv-darkSurface text-rv-navy dark:text-white px-1.5 py-0.5 rounded-full">{{ entry.user.rateCount }}</span>
+                  </RouterLink>
                 </li>
               </ul>
             </div>
@@ -205,14 +210,18 @@ async function closeCommunityStatsModal(): Promise<void> {
             <p v-if="topUsersByCover.length === 0" class="text-gray-400 dark:text-gray-300 italic text-xs text-center py-3">No hay datos</p>
             <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-x-2">
               <ul v-for="(col, colIdx) in topUsersByCoverColumns" :key="colIdx">
-                <li v-for="entry in col" :key="entry.user.user.id"
-                  class="flex items-center gap-1.5 py-1 px-1.5 rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 transition-colors min-w-0">
+                <li v-for="entry in col" :key="entry.user.user.id">
+                  <RouterLink
+                    :to="{ name: 'PublicUserProfile', params: { userId: entry.user.user.id } }"
+                    :aria-label="`Ver perfil de ${entry.user.user.username}`"
+                    class="flex min-w-0 items-center gap-1.5 rounded-lg px-1.5 py-1 transition-colors hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-purple dark:hover:bg-white/5 dark:focus-visible:outline-rv-pink">
                   <span class="text-xs w-4 text-center shrink-0" :aria-label="`Posición ${entry.index + 1}`">
                     <i v-if="entry.index < 3" class="fas fa-trophy" :class="trophyClasses[entry.index]" aria-hidden="true"></i>
                     <span v-else class="text-gray-400 dark:text-gray-300 text-xs">{{ entry.index + 1 }}</span>
                   </span>
                   <span class="text-left text-xs font-medium text-gray-800 dark:text-gray-200 truncate min-w-0 flex-1">{{ entry.user.user.username }}</span>
                   <span class="text-[10px] font-bold tabular-nums shrink-0 bg-gray-100 dark:bg-rv-darkSurface text-rv-navy dark:text-white px-1.5 py-0.5 rounded-full">{{ entry.user.totalCover }}</span>
+                  </RouterLink>
                 </li>
               </ul>
             </div>
