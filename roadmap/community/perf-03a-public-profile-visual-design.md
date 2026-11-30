@@ -1,9 +1,11 @@
 # PERF-03a — Diseño visual del perfil público musical
 
-- **Estado:** implementación local en revisión, pendiente de aceptación visual del usuario.
+- **Estado:** PERF-03a completada; presentación aceptada visual y funcionalmente por el usuario junto con PERF-03b el 2026-11-30.
 - **Rama:** `feat/perf-03a-public-user-profile`, creada desde `origin/beta` actualizado (`2f74956`).
 - **Contrato consultado:** `riffvalley-app-back/roadmap/community/perf-public-profile-api.md`, checkout backend en `feat/perf-02a-public-user-profile` (`bfd57e7`); DTO y endpoint anual corroborados en sus fuentes backend.
-- **Siguiente fase:** PERF-03b no iniciada. No conectar endpoints ni cambiar la navegación hasta la aceptación visual.
+- **Continuidad:** PERF-03b integró datos y navegación en [su roadmap](perf-03b-public-profile-integration.md); PERF-04 registra la auditoría y el cierre conjunto.
+
+> **Estado final:** el alcance visual inicial descrito abajo se conserva como historial de PERF-03a. La composición aceptada final usa el contrato consolidado y un selector global; su estado vigente queda documentado en PERF-03b y PERF-04. Se preservaron los ajustes finales solicitados por el usuario en cabecera, posición y medallas.
 
 ## Alcance implementado
 
@@ -18,7 +20,7 @@
 
 El contrato definitivo estaba disponible en el checkout local del backend; por tanto, los tipos de PERF reproducen sus campos documentados, sin declarar servicios ni DTOs nuevos para transporte. La respuesta del perfil contiene `user`, `summary`, `allTimeFavoriteAlbums`, `favoriteGenres` y `recentRatings`; el ranking anual contiene `year` e `items`. `coverUrl`, `artist` y `averageRating` admiten `null`; `rating: 0` es válido. La respuesta no contiene email ni roles.
 
-Ambos endpoints requieren autenticación y permiten perfiles ajenos sin rol mínimo. La navegación actual aún abre `UserModal` desde comentarios y votos, que llama `GET /rates/user/:userId/history`. En el backend inspeccionado, ese handler lanza `ForbiddenException` cuando el ID pedido no coincide con el usuario autenticado. El origen conocido de la denegación es el alcance propio del historial, no un rol de Router; el cambio a la navegación de perfil público permanece expresamente en PERF-03b.
+Ambos endpoints requieren autenticación y permiten perfiles ajenos sin rol mínimo. Durante PERF-03a, `UserModal` abría desde comentarios y votos y llamaba `GET /rates/user/:userId/history`. En el backend inspeccionado, ese handler lanza `ForbiddenException` cuando el ID pedido no coincide con el usuario autenticado. El origen conocido de la denegación era el alcance propio del historial, no un rol de Router; PERF-03b sustituyó ese flujo por el perfil público modal.
 
 ## Componentes y acceso de preview
 
@@ -26,19 +28,18 @@ Ambos endpoints requieren autenticación y permiten perfiles ajenos sin rol mín
 - `PublicProfileAlbumMosaic.vue`: mosaico común para ambas secciones y control anual.
 - `PublicProfileCover.vue`: portada cuadrada con alternativa visual ante URL nula o error de carga; también la usan las valoraciones recientes.
 - `PublicProfileGenres.vue` y `PublicProfileRecentRatings.vue`: bloques compactos con límites de presentación.
-- `PublicProfilePreviewView.vue` y `publicProfilePreviewFixtures.ts`: fixtures locales del entorno de desarrollo, no consultados desde el flujo de producción. Cinco SVG de cubierta, con arte ficticio, permanecen junto al preview.
-- Ruta de desarrollo: `http://localhost:5173/__preview/public-profile`. Los estados alternativos se abren con `?state=empty`, `?state=loading` y `?state=error`.
+- Durante PERF-03a se usaron `PublicProfilePreviewView.vue`, `publicProfilePreviewFixtures.ts` y `/__preview/public-profile` para revisar la composición con fixtures.
 
-La ruta se registra solamente cuando `import.meta.env.DEV` es verdadero y evita inicializar Auth en el preview local. No existe ruta de perfil público para producción en PERF-03a.
+La vista de preview y sus imágenes ficticias se retiraron al integrar PERF-03b; no forman parte de la aplicación actual. La ruta autenticada definitiva es `/profile/:userId`.
 
 La búsqueda de reutilización encontró `FeaturedDiscCard.vue` y las vistas de Estadísticas, pero están orientadas a resúmenes estadísticos del usuario actual; `DiscCardComponent.vue` es una ficha interactiva con acciones y no encaja en los tiles públicos. No hay componente transversal aislado de puntuación, avatar o selector anual que comparta esta semántica. El preview reutiliza `PublicProfileCover` para mosaicos y miniaturas; no reutiliza UI administrativa ni de estadísticas con responsabilidades distintas.
 
 ## Decisiones y límites
 
-- Se mantiene la presentación independiente del cliente HTTP; el preview proporciona props y selecciona fixtures sin servicio mock permanente, Pinia ni consulta remota.
+- La presentación inicial se mantuvo independiente del cliente HTTP; PERF-03b conecta la vista mediante una capa de API y TanStack Query, documentada en su roadmap.
 - El componente de mosaico se reutiliza directamente, sin estilos duplicados entre ranking anual e histórico.
 - Los fixtures usan nombres/personas ficticios y cubiertas SVG, exclusivamente detrás de la ruta de desarrollo. El cambio no sustituye el flujo existente.
-- No se hicieron capturas ni se inspeccionó la vista en navegador por petición expresa. El diseño queda pendiente de aceptación visual del usuario; `build` y los tests no se presentan como validación visual.
+- Registro histórico: al terminar PERF-03a la aceptación seguía pendiente. El usuario confirmó después la aceptación visual y funcional conjunta de PERF-03a/03b el 2026-11-30; PERF-04 registra el cierre.
 
 ## Verificación local
 

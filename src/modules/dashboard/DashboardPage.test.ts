@@ -5,20 +5,18 @@ import { createPinia, setActivePinia } from "pinia";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { get, getTopRatedOrFeaturedAndStats, getDiscs, getRandomDiscs, getDailyCoverFeatured, getUserHistoryService } =
+const { get, getTopRatedOrFeaturedAndStats, getDiscs, getRandomDiscs, getDailyCoverFeatured } =
   vi.hoisted(() => ({
     get: vi.fn(),
     getTopRatedOrFeaturedAndStats: vi.fn(),
     getDiscs: vi.fn(),
     getRandomDiscs: vi.fn(),
     getDailyCoverFeatured: vi.fn(),
-    getUserHistoryService: vi.fn(),
   }));
 
 vi.mock("@services/api/api", () => ({ default: { get } }));
 vi.mock("@services/discs/discs", () => ({ getTopRatedOrFeaturedAndStats, getDiscs, getRandomDiscs, getDailyCoverFeatured }));
 vi.mock("@services/rates/rates", () => ({
-  getUserHistoryService,
   getRatesDashboardSummary: vi.fn(),
   getRatesHomeInsights: vi.fn(),
   postRateService: vi.fn(),
@@ -89,7 +87,6 @@ describe("DashboardPage DashboardSummary activation", () => {
       discs: [],
     });
     getDiscs.mockReset().mockResolvedValue({ data: [], totalItems: 0 });
-    getUserHistoryService.mockReset();
   });
 
   it("leaves random-disc state, timers, and roll handler to its widget", () => {
@@ -202,7 +199,6 @@ describe("DashboardPage DashboardSummary activation", () => {
     expect(getTopRatedOrFeaturedAndStats).not.toHaveBeenCalled();
     expect(getDiscs).not.toHaveBeenCalled();
     expect(getRandomDiscs).not.toHaveBeenCalled();
-    expect(getUserHistoryService).not.toHaveBeenCalled();
     expect(wrapper.findAll('[data-test^="banner-period-"]')).toHaveLength(3);
     expect(wrapper.get('[data-test="banner-streak"]').exists()).toBe(true);
     expect(wrapper.get('[data-test="banner-content"]').classes()).toContain('lg:flex-row');

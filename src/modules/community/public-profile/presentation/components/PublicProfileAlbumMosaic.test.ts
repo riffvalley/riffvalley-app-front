@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { discCardDialogKey } from "@/composables/discCardDialog";
 import PublicProfileAlbumMosaic from "./PublicProfileAlbumMosaic.vue";
 import type { PublicProfileAlbum } from "../../types/publicProfile";
 
@@ -39,20 +40,31 @@ describe("PublicProfileAlbumMosaic", () => {
     ).toBe(true);
   });
 
-  it("shows an explicit empty state and emits a valid selected year", async () => {
+  it("shows an explicit empty state without a local period selector", () => {
     const wrapper = mount(PublicProfileAlbumMosaic, {
-      props: { title: "Favoritos del año", albums: [], year: 2026 },
+      props: { title: "Discos favoritos", albums: [] },
     });
 
-    expect(wrapper.get('[role="status"]').text()).toContain("No hay discos valorados en 2026");
-    expect(
-      wrapper
-        .get("select")
-        .findAll("option")
-        .map((option) => option.element.value)
-    ).toContain("2025");
+    expect(wrapper.get('[role="status"]').text()).toContain("Todavía no hay discos favoritos");
+    expect(wrapper.find("select").exists()).toBe(false);
+  });
 
-    await wrapper.get("select").setValue("2025");
-    expect(wrapper.emitted("update:year")).toEqual([[2025]]);
+  it("opens the selected album through the shared disc card dialog", async () => {
+    const open = vi.fn((_discId: string, options?: { onClose?: (changed: boolean) => void }) =>
+      options?.onClose?.(true)
+    );
+    const wrapper = mount(PublicProfileAlbumMosaic, {
+      props: { title: "Favoritos", albums },
+      global: { provide: { [discCardDialogKey as symbol]: { isOpen: { value: false }, open } } },
+    });
+
+    await wrapper
+      .get('[aria-label="Abrir ficha de Disco dos, artista no disponible"]')
+      .trigger("click");
+    expect(open).toHaveBeenCalledWith(
+      "two",
+      expect.objectContaining({ onClose: expect.any(Function) })
+    );
+    expect(wrapper.emitted("updated")).toEqual([[]]);
   });
 });
