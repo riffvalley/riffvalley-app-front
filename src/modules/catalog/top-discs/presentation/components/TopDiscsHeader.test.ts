@@ -61,7 +61,7 @@ describe("TopDiscsHeader", () => {
     const genre = wrapper.findComponent(GenreSelectStub);
 
     expect(temporalRow.attributes("data-testid")).toBe("temporal-controls");
-    expect(temporalRow.findAll("button").map((button) => button.text())).toEqual([
+    expect(temporalRow.findAll("button:not([data-testid=share-top-discs])").map((button) => button.text())).toEqual([
       "Semana",
       "Mes",
       "Año",
@@ -92,7 +92,7 @@ describe("TopDiscsHeader", () => {
       global: { stubs },
     });
 
-    expect(wrapper.findAll("button").map((button) => button.text())).toEqual([
+    expect(wrapper.findAll("button:not([data-testid=share-top-discs])").map((button) => button.text())).toEqual([
       "Semana",
       "Mes",
       "Año",
@@ -102,7 +102,7 @@ describe("TopDiscsHeader", () => {
     expect(wrapper.findAll("option").map((option) => option.text())).toContain("5-11 junio");
     expect(wrapper.findAll("option").map((option) => option.text())).toContain("2025");
 
-    await wrapper.get("button").trigger("click");
+    await wrapper.get("button:not([data-testid=share-top-discs])").trigger("click");
     await wrapper.find("select").setValue("W-2026-05-29");
     await wrapper.findAll("select")[1].setValue("2025");
 
@@ -183,5 +183,23 @@ describe("TopDiscsHeader", () => {
     expect(wrapper.emitted("retry-options")).toHaveLength(1);
     await wrapper.setProps({ optionsError: false, optionsEmpty: true });
     expect(wrapper.get('[role="status"]').text()).toContain("No hay filtros disponibles");
+  });
+
+  it("puts the share button first among the temporal filters and only enables it with discs", async () => {
+    const wrapper = mount(TopDiscsHeader, { props, global: { stubs } });
+    const temporalRow = wrapper.get("[data-testid=temporal-controls]");
+    const share = temporalRow.get("[data-testid=share-top-discs]");
+    expect(temporalRow.element.firstElementChild).toBe(share.element);
+    expect(share.attributes("aria-label")).toBe("Copiar imagen del Top Discos para compartir");
+    expect(share.attributes("disabled")).toBeDefined();
+
+    await wrapper.setProps({ canShare: true });
+    expect(share.attributes("disabled")).toBeUndefined();
+    await share.trigger("click");
+    expect(wrapper.emitted("share")).toHaveLength(1);
+
+    await wrapper.setProps({ sharing: true });
+    expect(share.attributes("disabled")).toBeDefined();
+    expect(share.attributes("aria-busy")).toBe("true");
   });
 });

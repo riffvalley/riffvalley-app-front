@@ -7,6 +7,21 @@
         data-testid="temporal-controls"
         class="flex flex-wrap items-center justify-center gap-x-2 gap-y-3 sm:gap-3 mt-2 mb-4"
       >
+        <!-- Copia una imagen con los 11 discos que se ven ahora, con los filtros activos. -->
+        <button
+          type="button"
+          :disabled="!canShare || sharing"
+          :aria-busy="sharing"
+          aria-label="Copiar imagen del Top Discos para compartir"
+          title="Copiar imagen para compartir"
+          data-testid="share-top-discs"
+          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0 bg-gray-200 text-rv-navy shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-rv-navy hover:text-white hover:shadow-lg active:translate-y-0 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-pink disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:bg-gray-200 disabled:hover:text-rv-navy disabled:hover:shadow-md dark:bg-rv-darkSurface dark:text-white dark:hover:bg-rv-purple dark:disabled:hover:bg-rv-darkSurface dark:disabled:hover:text-white"
+          @click="emit('share')"
+        >
+          <i v-if="sharing" class="fa-solid fa-spinner animate-spin text-sm" aria-hidden="true"></i>
+          <i v-else class="fa-solid fa-share-nodes text-sm" aria-hidden="true"></i>
+        </button>
+
         <button
           v-for="period in periods"
           :key="period.value"
@@ -148,9 +163,13 @@ interface Props {
   optionsLoading: boolean;
   optionsError: boolean;
   optionsEmpty: boolean;
+  /** Hay discos que compartir como imagen. */
+  canShare?: boolean;
+  /** La imagen se está generando. */
+  sharing?: boolean;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { canShare: false, sharing: false });
 const {
   selectedPeriod,
   selectedRangeKey,
@@ -164,6 +183,8 @@ const {
   optionsLoading,
   optionsError,
   optionsEmpty,
+  canShare,
+  sharing,
 } = toRefs(props);
 const emit = defineEmits<{
   "period-change": [period: TopDiscsPeriod];
@@ -172,6 +193,7 @@ const emit = defineEmits<{
   "country-change": [countryId: string];
   "genre-change": [genreId: string];
   "retry-options": [];
+  share: [];
 }>();
 
 const periods: Array<{ value: TopDiscsPeriod; label: string }> = [

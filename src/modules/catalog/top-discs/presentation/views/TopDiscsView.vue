@@ -40,6 +40,9 @@
       :options-loading="optionsLoading"
       :options-error="optionsError"
       :options-empty="optionsEmpty"
+      :can-share="canShare"
+      :sharing="sharing"
+      @share="shareTop"
       @period-change="changePeriod"
       @year-change="changeYearValue"
       @range-change="changeRangeKey"
@@ -93,6 +96,7 @@
 <script lang="ts">
 import { defineComponent, ref, onMounted, onUnmounted, computed } from "vue";
 import { useQueryClient } from "@tanstack/vue-query";
+import Swal from "sweetalert2";
 import { useAuthStore } from "@/modules/identity/auth";
 import type {
   TopDiscsCardUpdateEvent,
@@ -112,6 +116,8 @@ import {
   type TopDiscsDateRange,
   type TopDiscsPeriod,
 } from "@/modules/catalog/top-discs/composables/useTopDiscsFilterCoordinator";
+import { copyTopDiscsShareImage } from "@/modules/catalog/top-discs/presentation/share/renderTopDiscsShareImage";
+import { topDiscsShareSubtitle } from "@/modules/catalog/top-discs/presentation/share/topDiscsShareSubtitle";
 
 export default defineComponent({
   name: "RankingsPage",
@@ -358,6 +364,46 @@ export default defineComponent({
     const setGenre = (genreId: string) => void filters.setGenre(genreId);
     const retryOptions = () => void filters.retryOptions();
     const retryRanking = () => rankingQuery.refetch();
+    // Compartir: copia una imagen con los discos que se ven ahora (el Top muestra 11).
+    const sharing = ref(false);
+    const canShare = computed(() => !rankingLoading.value && !rankingError.value && discs.value.length > 0);
+    const shareSubtitle = computed(() =>
+      topDiscsShareSubtitle({
+        period: selectedPeriod.value,
+        rangeLabel: selectedOption.value?.label ?? "",
+        year: selectedYear.value,
+        countryName: filters.countries.value.find((country) => country.id === selectedCountry.value)?.name,
+        genreName: filters.genres.value.find((genre) => genre.id === selectedGenre.value)?.name,
+      })
+    );
+    const shareTop = async () => {
+      if (!canShare.value || sharing.value) return;
+      sharing.value = true;
+      try {
+        await copyTopDiscsShareImage({ discs: discs.value, subtitle: shareSubtitle.value });
+        void Swal.fire({
+          icon: "success",
+          title: "¡Imagen copiada!",
+          text: "Pégala en cualquier chat",
+          timer: 2000,
+          showConfirmButton: false,
+          toast: true,
+          position: "top-end",
+        });
+      } catch (error) {
+        console.error("Error al copiar la imagen del Top:", error);
+        void Swal.fire({
+          icon: "error",
+          title: "No se pudo copiar",
+          timer: 2500,
+          showConfirmButton: false,
+          toast: true,
+          position: "top-end",
+        });
+      } finally {
+        sharing.value = false;
+      }
+    };
     const showScrollTop = ref(false);
     const scrollSentinel = ref<HTMLElement | null>(null);
     let sentinelObserver: IntersectionObserver | null = null;
@@ -416,6 +462,9 @@ export default defineComponent({
       showScrollTop,
       scrollToTop,
       scrollSentinel,
+      sharing,
+      canShare,
+      shareTop,
     };
   },
 });
