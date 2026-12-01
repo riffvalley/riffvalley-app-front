@@ -150,18 +150,24 @@ function medalTier(position: number): string {
           class="flex shrink-0 items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-200"
         >
           <span>Periodo</span>
-          <select
-            id="public-profile-period"
-            :value="period"
-            aria-label="Periodo del perfil"
-            class="min-h-9 cursor-pointer rounded-full border border-gray-300 bg-white px-3 py-1 text-sm font-semibold text-rv-navy shadow-sm transition hover:border-rv-pink focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-pink dark:border-white/20 dark:bg-rv-darkCard dark:text-white"
-            @change="changePeriod"
-          >
-            <option value="all">Todos los tiempos</option>
-            <option v-for="availableYear in years" :key="availableYear" :value="availableYear">
-              {{ availableYear }}
-            </option>
-          </select>
+          <span class="relative inline-flex">
+            <select
+              id="public-profile-period"
+              :value="period"
+              aria-label="Periodo del perfil"
+              class="min-h-9 cursor-pointer appearance-none rounded-full border border-gray-300 bg-white py-1 pl-3.5 pr-9 text-sm font-semibold text-rv-navy shadow-sm transition hover:border-rv-pink focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-pink dark:border-white/20 dark:bg-rv-darkCard dark:text-white"
+              @change="changePeriod"
+            >
+              <option value="all">Todos los tiempos</option>
+              <option v-for="availableYear in years" :key="availableYear" :value="availableYear">
+                {{ availableYear }}
+              </option>
+            </select>
+            <i
+              class="fa-solid fa-chevron-down pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] text-rv-navy dark:text-white"
+              aria-hidden="true"
+            ></i>
+          </span>
         </label>
       </header>
 
