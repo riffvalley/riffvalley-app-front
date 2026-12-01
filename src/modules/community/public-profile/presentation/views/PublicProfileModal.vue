@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, inject, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { discCardDialogKey } from "@/composables/discCardDialog";
 import PublicProfileView from "./PublicProfileView.vue";
 import { usePublicProfileQueries } from "../../application/publicProfileQueries";
 import type { PublicProfilePeriod, PublicProfileUser } from "../../types/publicProfile";
 
 const route = useRoute();
 const router = useRouter();
+const discCardDialog = inject(discCardDialogKey, null);
 const closeButton = ref<HTMLButtonElement | null>(null);
 const profileId = computed(() => {
   const value = route.params.userId;
@@ -51,14 +53,19 @@ function close(): void {
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key === "Escape") close();
+  if (event.key !== "Escape") return;
+  // Con una ficha de disco abierta encima, Escape es para ella.
+  if (discCardDialog?.isOpen.value) return;
+  // Escape cierra solo el perfil, no los modales de la página que queda debajo.
+  event.stopPropagation();
+  close();
 }
 
 onMounted(() => {
   closeButton.value?.focus();
-  window.addEventListener("keydown", onKeydown);
+  window.addEventListener("keydown", onKeydown, true);
 });
-onUnmounted(() => window.removeEventListener("keydown", onKeydown));
+onUnmounted(() => window.removeEventListener("keydown", onKeydown, true));
 </script>
 
 <template>
