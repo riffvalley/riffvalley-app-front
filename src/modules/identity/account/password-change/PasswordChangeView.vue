@@ -138,7 +138,6 @@
           </p>
           <div class="text-center">
             <button
-              ref="dashboardOpenButton"
               type="button"
               @click="showDashboardModal = true"
               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold bg-rv-pink text-white hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] transition-all duration-200 border-0 outline-none focus:outline-none"
@@ -488,80 +487,24 @@
       <!-- /columna derecha -->
     </div>
 
-    <!-- Modal DashboardBuilder -->
-    <Teleport to="body">
-      <Transition name="modal">
-        <div
-          v-if="showDashboardModal"
-          class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
-        >
-          <!-- Backdrop -->
-          <div
-            role="presentation"
-            aria-hidden="true"
-            class="absolute inset-0 bg-black/50 backdrop-blur-sm"
-            @click="showDashboardModal = false"
-          ></div>
-
-          <!-- Panel -->
-          <div
-            ref="dashboardDialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="dashboard-dialog-title"
-            tabindex="-1"
-            class="relative z-10 w-full sm:max-w-5xl bg-white dark:bg-rv-darkCard rounded-2xl shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden"
-          >
-            <!-- Cabecera -->
-            <div
-              class="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-white/10 shrink-0"
-            >
-              <div class="flex items-center gap-2">
-                <i class="fa-solid fa-sliders text-rv-pink"></i>
-                <h2
-                  id="dashboard-dialog-title"
-                  class="text-lg font-extrabold tracking-tight text-gray-900 dark:text-white"
-                >
-                  Personalizar dashboard
-                </h2>
-              </div>
-              <button
-                ref="dashboardCloseButton"
-                type="button"
-                aria-label="Cerrar personalizar dashboard"
-                data-test="dashboard-dialog-close"
-                @click="showDashboardModal = false"
-                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-0 p-0 bg-gray-100 text-gray-600 hover:bg-rv-pink hover:text-white dark:bg-white/10 dark:text-gray-200 dark:hover:bg-rv-pink dark:hover:text-white transition-colors duration-150 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-pink"
-              >
-                <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
-              </button>
-            </div>
-
-            <!-- Contenido scrollable -->
-            <div class="overflow-y-auto overflow-x-hidden flex-1 p-5">
-              <DashboardBuilder />
-            </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+    <!-- Modal «Personalizar dashboard» -->
+    <DashboardCustomizeDialog v-model:open="showDashboardModal" />
   </div>
 </template>
 
 <script>
-import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
-import { usePageScrollLock } from "@/composables/usePageScrollLock";
+import { ref, computed, onMounted } from "vue";
 import SwalService from "@services/swal/SwalService";
 import { useUserStore } from "@stores/user/users";
 import { useAuthStore } from "@/modules/identity/auth";
 import { useDashboardPreferences } from "@/modules/identity/account/preferences/composables/useDashboardPreferences";
-import DashboardBuilder from "../preferences/components/DashboardBuilder.vue";
+import DashboardCustomizeDialog from "../preferences/components/DashboardCustomizeDialog.vue";
 import SavedDiscFiltersProfileCard from "@/modules/catalog/discs/presentation/components/saved-filters-manager/SavedDiscFiltersProfileCard.vue";
 import { hasMinimumRole } from "@/modules/identity/shared";
 
 export default {
   name: "ChangePassword",
-  components: { DashboardBuilder, SavedDiscFiltersProfileCard },
+  components: { DashboardCustomizeDialog, SavedDiscFiltersProfileCard },
   setup() {
     const userStore = useUserStore();
     const authStore = useAuthStore();
@@ -569,58 +512,11 @@ export default {
 
     const ready = ref(false);
     const showDashboardModal = ref(false);
-    const dashboardDialog = ref(null);
-    const dashboardOpenButton = ref(null);
-    const dashboardCloseButton = ref(null);
     const dashboardButtonsSaving = ref(false);
     const canConfigureDashboardButtons = computed(() =>
       hasMinimumRole(authStore.role, "riffvalley")
     );
 
-    // Bloquea el scroll de la página de detrás mientras el modal está abierto.
-    usePageScrollLock(showDashboardModal);
-    watch(showDashboardModal, (val) => {
-      if (val) {
-        document.addEventListener("keydown", handleDashboardDialogKeydown);
-        document.addEventListener("focusin", keepFocusInDashboardDialog);
-        nextTick(() => dashboardCloseButton.value?.focus());
-      } else {
-        document.removeEventListener("keydown", handleDashboardDialogKeydown);
-        document.removeEventListener("focusin", keepFocusInDashboardDialog);
-        dashboardOpenButton.value?.focus();
-      }
-    });
-    onUnmounted(() => {
-      document.removeEventListener("keydown", handleDashboardDialogKeydown);
-      document.removeEventListener("focusin", keepFocusInDashboardDialog);
-    });
-
-    function keepFocusInDashboardDialog(event) {
-      if (dashboardDialog.value && !dashboardDialog.value.contains(event.target)) {
-        dashboardCloseButton.value?.focus();
-      }
-    }
-
-    function handleDashboardDialogKeydown(event) {
-      if (event.key === "Escape") {
-        showDashboardModal.value = false;
-        return;
-      }
-      if (event.key !== "Tab" || !dashboardDialog.value) return;
-
-      const focusable = dashboardDialog.value.querySelectorAll(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      );
-      const first = focusable.item(0);
-      const last = focusable.item(focusable.length - 1);
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first?.focus();
-      }
-    }
     const password = ref("");
     const confirmPassword = ref("");
 
@@ -852,9 +748,6 @@ export default {
       spotifyMode,
       setSpotifyMode,
       showDashboardModal,
-      dashboardDialog,
-      dashboardOpenButton,
-      dashboardCloseButton,
       canConfigureDashboardButtons,
       dashboardButtonsSaving,
       toggleDashboardButtons,
@@ -864,28 +757,3 @@ export default {
   },
 };
 </script>
-
-<style scoped>
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.2s ease;
-}
-.modal-enter-active .relative,
-.modal-leave-active .relative {
-  transition:
-    transform 0.25s ease,
-    opacity 0.2s ease;
-}
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-}
-.modal-enter-from .relative {
-  transform: translateY(20px);
-  opacity: 0;
-}
-.modal-leave-to .relative {
-  transform: translateY(20px);
-  opacity: 0;
-}
-</style>
