@@ -36,7 +36,7 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: "/statistics",
     name: "Statistics",
-    component: () => import("@views/statistics/Statistics.vue"),
+    component: () => import("@views/maintenance/MaintenancePage.vue"),
     meta: { requiresAuth: true },
   },
   {
