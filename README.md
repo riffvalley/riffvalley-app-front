@@ -19,7 +19,7 @@ pnpm dev
 
 Vite suele servir la app en `http://localhost:5173/`.
 
-La app necesita `VITE_API_BASE_URL` para comunicarse con el backend. `VITE_MAINTENANCE_MODE=true` activa la vista de mantenimiento; déjalo sin definir o en `false` para el uso normal. Los valores dependen del entorno; solicita la URL correspondiente al equipo.
+La app necesita `VITE_API_BASE_URL` para comunicarse con el backend. Los valores dependen del entorno; solicita la URL correspondiente al equipo.
 
 ## Comandos principales
 
