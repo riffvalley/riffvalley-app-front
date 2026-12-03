@@ -4,6 +4,8 @@
 **Estado:** auditoría estática completada; MGT-1, MGT-2, MGT-2a y MGT-2b–MGT-2e completadas para su alcance actual; MGT-2f en revisión hasta que el usuario confirme el funcionamiento integrado en beta; MGT-3–MGT-10 pendientes. Backend Feedback desplegado y migración PostgreSQL ejecutada/verificada por el usuario. La obligatoriedad definitiva de categoría queda pendiente hasta que todos los frontends activos usen el nuevo formulario.
 **Alcance:** auditoría histórica del frontend de `/admin/feedback`, `/versions` y `/versions/kanban`, `/news`; la actualización MGT-2f audita estáticamente los cambios MGT-2b–MGT-2e y registra sus gates. No se modificó backend, no se ejecutaron migraciones ni se desplegó el frontend a producción. No se hicieron comprobaciones visuales manuales ni capturas en MGT-2f.
 
+**Planificación posterior:** la especificación y el roadmap unificados para Versiones, Kanban, Backlog y Feedback público/interno se mantienen en [VER-00](versions/VER-00.md), completada y cerrada documentalmente el 2026-12-01 con las decisiones D-01–D-20 aceptadas. VER desglosa el trabajo de MGT-3–MGT-6 por repositorio sin cambiar sus estados históricos ni marcar su implementación como completada; MGT-2f y las tareas de News siguen pendientes según este registro.
+
 ## Resumen ejecutivo
 
 | Apartado | Estado observado | Hallazgo principal | Severidad máxima |
