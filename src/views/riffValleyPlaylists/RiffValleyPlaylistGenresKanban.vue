@@ -1,7 +1,7 @@
 <template>
     <div class="p-4 md:p-6 min-h-[calc(100vh-64px)] flex flex-col dark:bg-rv-darkBg">
         <div class="flex items-center justify-between mb-6">
-            <h1 class="text-2xl md:text-3xl font-semibold dark:text-white"><i class="fa-solid fa-guitar mr-2"></i>Géneros</h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rv-navy dark:text-white"><i class="fa-solid fa-guitar mr-2"></i>Géneros</h1>
             <div class="flex gap-2 items-center">
                 <button v-if="activeTab === 'playlists'" class="bg-black dark:bg-rv-purple text-white px-4 py-2 rounded-lg hover:bg-gray-800 dark:hover:bg-rv-pink transition-colors disabled:opacity-50"
                     :disabled="!connection.connected" @click="openCreate">
@@ -245,8 +245,9 @@ import {
     type RiffValleyPlaylistStatus,
     toISO
 } from '@services/riff-valley-playlists/riffValleyPlaylists';
-import { getUsersRv, type RvUser } from '@services/auth/auth';
-import { useAuthStore } from '@stores/auth/auth';
+import { getRvUsers } from '@/modules/identity/users';
+import type { RvUser } from '@/modules/identity/users';
+import { useAuthStore } from '@/modules/identity/auth';
 import SwalService from '@services/swal/SwalService';
 import axios from 'axios';
 import GenrePlaylistManager from './components/GenrePlaylistManager.vue';
@@ -335,7 +336,7 @@ async function reload() {
     error.value = null;
     try {
         if (users.value.length === 0) {
-            users.value = await getUsersRv();
+            users.value = await getRvUsers();
         }
         items.value = await getRiffValleyPlaylistGenres();
         try {

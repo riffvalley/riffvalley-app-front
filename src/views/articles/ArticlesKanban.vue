@@ -1,7 +1,7 @@
 <template>
     <div class="p-4 md:p-6 min-h-[calc(100vh-64px)] flex flex-col dark:bg-rv-darkBg">
         <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
-            <h1 class="text-2xl md:text-3xl font-semibold dark:text-white"><i class="fa-solid fa-newspaper mr-2"></i>Artículos</h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rv-navy dark:text-white"><i class="fa-solid fa-newspaper mr-2"></i>Artículos</h1>
             <div class="flex gap-2 items-center">
                 <!-- User Filter -->
                 <div class="relative group">
@@ -263,8 +263,9 @@ import {
     ARTICLE_TYPES,
     toISO
 } from '@services/articles/articles';
-import { getUsersRv, type RvUser } from '@services/auth/auth';
-import { useAuthStore } from '@stores/auth/auth';
+import { getRvUsers } from '@/modules/identity/users';
+import type { RvUser } from '@/modules/identity/users';
+import { useAuthStore } from '@/modules/identity/auth';
 import SwalService from '@services/swal/SwalService';
 
 const authStore = useAuthStore();
@@ -390,7 +391,7 @@ async function reload() {
     error.value = null;
     try {
         if (users.value.length === 0) {
-            users.value = await getUsersRv();
+            users.value = await getRvUsers();
         }
 
         if (!selectedUserId.value && authStore.userId) {

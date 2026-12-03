@@ -3,14 +3,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
-vi.mock("@services/auth/sessionAuth", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@services/auth/sessionAuth")>();
+vi.mock("@/modules/identity/auth/api/sessionAuth", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/modules/identity/auth/api/sessionAuth")>();
   return { ...actual, sessionAuthTransport: { refresh } };
 });
+vi.mock("@/modules/identity/activity/api/appDailyActivity", () => ({
+  notifyAppDailyActivity: vi.fn(),
+}));
 
-import { SessionAuthError } from "@services/auth/sessionAuth";
+import { SessionAuthError } from "@/modules/identity/auth/api/sessionAuth";
 import router from "./index";
-import { useAuthStore } from "@stores/auth/auth";
+import { useAuthStore } from "@/modules/identity/auth";
 
 describe("router authentication bootstrap", () => {
   beforeEach(async () => {
@@ -24,7 +27,11 @@ describe("router authentication bootstrap", () => {
 
   it("waits for refresh before deciding a protected initial navigation", async () => {
     let resolveRefresh!: (value: object) => void;
-    refresh.mockReturnValueOnce(new Promise((resolve) => { resolveRefresh = resolve; }));
+    refresh.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveRefresh = resolve;
+      })
+    );
     setActivePinia(createPinia());
 
     const navigation = router.push("/import");
@@ -54,5 +61,48 @@ describe("router authentication bootstrap", () => {
     expect(result).toBeTruthy();
     expect(useAuthStore().authStatus).toBe("error");
     expect(router.currentRoute.value.name).toBe("NationalReleasePublic");
+  });
+
+  it("preserves the authenticated Settings route and redirects anonymous visitors", async () => {
+    const authStore = useAuthStore();
+    authStore.token = "test-token";
+    authStore.role = "user";
+    authStore.authStatus = "authenticated";
+
+    await router.push("/ajustes");
+    expect(router.currentRoute.value.name).toBe("Settings");
+    expect(router.currentRoute.value.meta.requiresAuth).toBe(true);
+
+    authStore.token = null;
+    authStore.role = null;
+    authStore.authStatus = "anonymous";
+    await router.push("/login");
+    await router.push("/ajustes");
+    expect(router.currentRoute.value.name).toBe("Login");
+  });
+
+  it("redirects the old /password address to Settings", async () => {
+    const authStore = useAuthStore();
+    authStore.token = "test-token";
+    authStore.role = "user";
+    authStore.authStatus = "authenticated";
+
+    await router.push("/password");
+    expect(router.currentRoute.value.path).toBe("/ajustes");
+    expect(router.currentRoute.value.name).toBe("Settings");
+  });
+
+  it("keeps both password recovery routes public, including during auth bootstrap errors", async () => {
+    refresh.mockRejectedValueOnce(new SessionAuthError("Unavailable", "unavailable", 503));
+    setActivePinia(createPinia());
+    await router.push("/forgot-password");
+    expect(router.currentRoute.value.name).toBe("ForgotPassword");
+    expect(router.currentRoute.value.meta.requiresAuth).toBeUndefined();
+
+    refresh.mockRejectedValueOnce(new SessionAuthError("Unavailable", "unavailable", 503));
+    setActivePinia(createPinia());
+    await router.push("/reset-password");
+    expect(router.currentRoute.value.name).toBe("ResetPassword");
+    expect(router.currentRoute.value.meta.requiresAuth).toBeUndefined();
   });
 });

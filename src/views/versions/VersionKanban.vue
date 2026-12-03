@@ -1,7 +1,7 @@
 <template>
   <div class="p-4 h-full flex flex-col gap-4 dark:bg-rv-darkBg dark:text-gray-200">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white"><i class="fa-solid fa-clipboard-list mr-2"></i>Tablero (versión en desarrollo)</h1>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rv-navy dark:text-white"><i class="fa-solid fa-clipboard-list mr-2"></i>Tablero (versión en desarrollo)</h1>
       <div class="flex gap-2">
         <button @click="goBack" class="px-3 py-1.5 bg-gray-700 text-white rounded hover:bg-gray-800 text-sm">
           ← Volver
@@ -45,6 +45,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
+import { useQueryClient } from '@tanstack/vue-query';
 import { useRouter } from 'vue-router';
 import SwalService from '@services/swal/SwalService';
 import type { Version, VersionItem, CreateVersionItemDto } from '@services/versions/versions';
@@ -56,11 +57,14 @@ import {
   removeVersionItem,
   updateItem,
 } from '@services/versions/versions';
-import { getSuperusers, type Superuser } from '@services/auth/auth';
+import { getSuperusers } from '@/modules/identity/users';
+import type { Superuser } from '@/modules/identity/users';
 import BacklogPanel from './components/BacklogPanel.vue';
 import KanbanBoard from './components/KanbanBoard.vue';
+import { mutateAndInvalidateSidebarSummary } from '@/app/sidebarSummary';
 
 const router = useRouter();
+const queryClient = useQueryClient();
 function goBack() { router.push({ name: 'versions-admin' }); }
 
 const version = ref<Version | null>(null);
@@ -102,7 +106,8 @@ async function saveVersion() {
       releaseDate: form.value.releaseDate || undefined,
       publishedAt: fromLocalDT(form.value.publishedAt),
     };
-    const updated = await updateVersion(version.value.id, dto);
+    const updated = await mutateAndInvalidateSidebarSummary(queryClient, () =>
+      updateVersion(version.value!.id, dto));
     version.value = updated;
     form.value = {
       version: updated.version,
@@ -384,10 +389,10 @@ async function handleMoveToProduction() {
   if (!ok) return;
 
   try {
-    const updated = await updateVersion(version.value.id, {
+    const updated = await mutateAndInvalidateSidebarSummary(queryClient, () => updateVersion(version.value!.id, {
       status: 'en_produccion',
       publishedAt: new Date().toISOString(),
-    });
+    }));
     version.value = updated;
     SwalService.success('Versión movida a producción');
     router.push({ name: 'versions-admin' });

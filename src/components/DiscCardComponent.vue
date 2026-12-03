@@ -6,24 +6,27 @@
   bg-white dark:bg-rv-darkCard
   border-gray-100 dark:border-white/20
   flex flex-col mx-auto p-2 relative">
-    <!-- Badge Debut -->
-    <div v-if="debut" class="absolute -top-3 -left-2 z-10
-         px-2 py-1 rounded-full text-[10px] font-bold
+    <!-- Badge Debut: encajada sobre el borde superior (lo «corta»), para que se vea que es de este disco -->
+    <div v-if="debut" class="absolute top-0 left-4 -translate-y-1/2 z-10
+         px-2 py-0.5 rounded-full text-[10px] font-bold leading-4
          text-rv-purple dark:text-purple-300 shadow-sm
-         bg-white dark:bg-rv-darkSurface
-         border-rv-purple dark:border-purple-300 border-2">
-      Álbum debut
+         bg-white dark:bg-rv-darkCard
+         border-rv-purple dark:border-purple-300 border-2"
+         data-test="disc-card-debut">
+      Debut
     </div>
 
     <!-- Botón editar (solo Riff Valley) -->
     <button v-if="canModerate" type="button" class="absolute bottom-30 translate-y-28 left-2 z-10 w-8 h-8 rounded-full bg-white shadow-md border border-gray-200
-         flex items-center justify-center hover:bg-gray-50" title="Editar en calendario" @click="openCalendarModal">
-      <i class="fa-solid fa-wrench text-rv-navy text-sm"></i>
+         flex items-center justify-center hover:bg-gray-50" title="Editar en calendario" aria-label="Editar en calendario" @click="openCalendarModal">
+      <i class="fa-solid fa-wrench text-rv-navy text-sm" aria-hidden="true"></i>
     </button>
 
-    <div class="flex items-center justify-between px-2 p-1">
-      <p class="text-xs text-gray-500 dark:text-gray-300">{{ formattedDate }}</p>
-      <div class="flex items-center space-x-2">
+    <!-- Fecha y género nunca se parten en dos líneas: si falta sitio, el género se recorta con «…». -->
+    <!-- Con la etiqueta Debut, algo más de aire arriba para que no toque la fecha. -->
+    <div class="flex items-center justify-between gap-1 px-2 pb-1" :class="debut ? 'pt-3' : 'pt-1'">
+      <p class="shrink-0 whitespace-nowrap text-xs text-gray-500 dark:text-gray-300">{{ formattedDate }}</p>
+      <div class="flex shrink-0 items-center space-x-2">
         <p v-if="isEP" class="px-2 py-1 rounded-full text-xs font-medium text-white bg-blue-500 text-center shadow-sm">
           EP
         </p>
@@ -41,8 +44,8 @@
               class="cursor-help" />
           </template>
 
-          <!-- Tooltip -->
-          <span class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1 px-2 py-1 text-[9px] font-semibold 
+          <!-- Tooltip: z-20 para quedar por encima de lo que se monte sobre la tarjeta (p. ej. las medallas del podio en Top Discos) -->
+          <span data-test="disc-card-country-tooltip" class="pointer-events-none absolute z-20 bottom-full left-1/2 transform -translate-x-1/2 mb-1 px-2 py-1 text-[9px] font-semibold
            text-white bg-rv-navy rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300
            max-w-[160px] whitespace-normal text-center"
             style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
@@ -51,8 +54,8 @@
         </div>
 
       </div>
-      <p class="px-2 py-1 rounded-full text-xs font-medium text-white text-center shadow-sm"
-        :style="{ backgroundColor: genreColor || 'grey' }">
+      <p class="min-w-0 truncate whitespace-nowrap px-2 py-1 rounded-full text-xs font-medium text-white text-center shadow-sm"
+        :style="{ backgroundColor: genreColor || 'grey' }" :title="genreName || 'Sin género'">
         {{ genreName || "Sin género" }}
       </p>
     </div>
@@ -70,7 +73,7 @@
   shadow-sm mb-1">
             <p class="text-sm font-bold mt-1"
               :class="spoilerDisc ? 'text-rv-pink tracking-widest' : 'text-blue-600 dark:text-blue-300'">
-              {{ spoilerDisc ? '???' : (localAverageRate ? localAverageRate.toFixed(2) : "-") }}
+              {{ spoilerDisc ? '???' : (localAverageRate !== null && (showZeroAverageRate || localAverageRate !== 0) ? localAverageRate.toFixed(2) : "-") }}
             </p>
             <p class="text-xs text-rv-navy dark:text-gray-200">Disco</p>
           </div>
@@ -104,23 +107,26 @@
           </p>
         </div>
 
-        <!-- Botón de Escuchar -->
-        <div class="flex items-center space-x-2 mt-2 mb-2">
+        <!-- Botón de Escuchar + iconos. flex-wrap: si la tarjeta se estrecha (tablet), los iconos
+             bajan a otra fila en vez de salirse de la tarjeta. Se usa gap porque space-x descuadra al saltar. -->
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 mb-2">
           <div class="flex items-center gap-1">
             <font-awesome-icon v-if="embedUrl" :icon="['fas', 'circle-chevron-down']"
               class="text-[14px] cursor-pointer transition-all duration-300 text-gray-400 dark:text-gray-400 hover:text-green-500 dark:hover:text-green-500 flex-shrink-0 translate-y-[8px]"
               :class="{ 'rotate-180': showPlayer }"
               :title="showPlayer ? 'Ocultar reproductor' : 'Mostrar reproductor'"
               @click="showPlayer = !showPlayer" />
+            <!-- p-0 y border-0 anulan el padding global de <button> (style.css), que deformaba el círculo y descentraba el icono.
+                 32×32 px coincide con la altura que «.card button» impone a los botones de la tarjeta. -->
             <button v-if="link" @click="openPlatformLink(link)"
-              class="w-5 h-5 rounded-full cursor-pointer text-white shadow-sm transition-all flex-shrink-0 flex items-center justify-center focus:outline-none hover:opacity-80"
+              class="w-8 h-8 p-0 border-0 rounded-full cursor-pointer text-white shadow-sm transition-all flex-shrink-0 flex items-center justify-center focus:outline-none hover:opacity-80"
               :class="platformInfo.bg" :title="platformInfo.label">
-              <i :class="platformInfo.icon" class="text-[20px] leading-none translate-y-[1px]"></i>
+              <i :class="platformInfo.icon" class="text-[20px] leading-none"></i>
             </button>
           </div>
 
           <!-- Íconos: corazón y bookmark -->
-          <div class="flex space-x-2 items-center">
+          <div class="flex flex-wrap gap-2 items-center">
             <div class="relative group">
               <!-- Corazón: spinner mientras carga, pop al activar -->
               <i v-if="isTogglingHeart" class="fa-solid fa-spinner animate-spin text-red-400"
@@ -171,18 +177,20 @@
         </div>
 
         <!-- Formulario de votación -->
-        <div class="flex flex-col space-y-1">
-          <label class="text-xs text-gray-500 dark:text-gray-300 translate-x-1.5">
-            Disco:
-            <input type="number" step="0.01" v-model="localRating.rate" min="1" max="10" class="px-0 py-1 border rounded w-16 text-xs font-bold text-center
+        <!-- Etiqueta de ancho fijo (las dos cajas quedan alineadas) y caja pequeña; el bloque va centrado
+             en su columna para que no quede un hueco grande a un lado. -->
+        <div class="flex flex-col items-center space-y-1">
+          <label class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-300">
+            <span class="w-12 shrink-0 text-right">Disco:</span>
+            <input type="number" step="0.01" v-model="localRating.rate" min="1" max="10" class="px-0 py-1 border rounded w-14 shrink-0 text-xs font-bold text-center
         bg-white dark:bg-rv-darkSurface
         text-gray-500 dark:text-white
         border-gray-300 dark:border-gray-200/40" />
           </label>
 
-          <label class="text-xs text-gray-500 dark:text-gray-300">
-            Portada:
-            <input type="number" step="0.01" v-model="localRating.cover" min="1" max="10" class="px-0 py-1 border rounded w-16 text-xs font-bold text-center
+          <label class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-300">
+            <span class="w-12 shrink-0 text-right">Portada:</span>
+            <input type="number" step="0.01" v-model="localRating.cover" min="1" max="10" class="px-0 py-1 border rounded w-14 shrink-0 text-xs font-bold text-center
         bg-white dark:bg-rv-darkSurface
         text-gray-500 dark:text-white
         border-gray-300 dark:border-gray-200/40" />
@@ -202,7 +210,7 @@
         </svg>
         <span class="flex items-center">
           {{ showVotes ? "Ocultar" : "Votos" }}
-          <span v-if="rateCount > 0" class="ml-1 mt-1 text-[9px] text-pink-300">({{ rateCount }})</span>
+          <span v-if="rateCount > 0" class="ml-1 text-[9px] text-pink-300">({{ rateCount }})</span>
         </span>
       </button>
 
@@ -211,13 +219,16 @@
         <i class="fa-solid fa-comment-dots text-md"></i>
         <span class="flex items-center">
           Chat
-          <span v-if="commentCount > 0" class="ml-1 mt-1 text-[9px] text-pink-300">({{ commentCount }})</span>
+          <span v-if="commentCount > 0" class="ml-1 text-[9px] text-pink-300">({{ commentCount }})</span>
         </span>
       </button>
 
+      <!-- Desactivado: gris sólido en vez de rosa transparente, para que el texto se lea en ambos temas. -->
       <button @click="submitRating" :disabled="disableSubmitButton"
-        class="w-1/3 border-2 border-rv-pink bg-rv-pink text-white font-bold py-2 px-1 rounded-lg transition-all focus:outline-none flex items-center justify-center space-x-1 hover:bg-[#ea849a] hover:border-[#ea849a]"
-        :class="{ 'opacity-40 cursor-not-allowed': disableSubmitButton }">
+        class="w-1/3 border-2 font-bold py-2 px-1 rounded-lg transition-all focus:outline-none flex items-center justify-center space-x-1"
+        :class="disableSubmitButton
+          ? 'cursor-not-allowed border-gray-200 bg-gray-200 text-gray-600 dark:border-white/10 dark:bg-white/10 dark:text-gray-300'
+          : 'border-rv-pink bg-rv-pink text-white hover:bg-[#ea849a] hover:border-[#ea849a]'">
         <i v-if="hasVoted" class="fa-solid fa-arrows-rotate text-md"></i>
         <i v-else class="fa-solid fa-pen-to-square text-md"></i>
         <span>{{ hasVoted ? "Editar" : "Votar" }}</span>
@@ -269,17 +280,23 @@
     </div>
   </div>
 
-  <!-- Modal para mostrar ArtistDetail -->
-  <div v-if="showArtistDetail" class="fixed inset-0 flex items-center justify-center bg-rv-navy bg-opacity-50 z-50">
-    <div class="p-4 relative max-w-3xl w-full">
-      <!-- Se pasa el nombre del artista al componente ArtistDetail -->
-      <ArtistDetail :disc-name="name" :artistName="artistName" @close="closeArtistDetail" />
-    </div>
-  </div>
+  <!-- Ficha del artista: la misma que se abre desde la sección Artistas. -->
+  <ArtistDetailsModal
+    v-if="showArtistDetail && artistModalId"
+    :artist-id="artistModalId"
+    @close="closeArtistDetail"
+    @open-related-artist="artistModalId = $event"
+  />
 
   <div v-if="showComentsModal" class="fixed inset-0 flex items-center justify-center bg-rv-navy bg-opacity-50 z-50">
     <div class="p-4 relative max-w-3xl w-full">
-      <ComentsModal :disc-id="discData.id" :artist-name="artistName" :album-name="name" @close="closeComentsModal" />
+      <ComentsModal
+        :disc-id="discData.id"
+        :artist-name="artistName"
+        :album-name="name"
+        @count-updated="commentCount = $event"
+        @close="closeComentsModal"
+      />
     </div>
   </div>
 
@@ -310,13 +327,16 @@
 
 <script lang="ts">
 import { defineComponent, ref, computed, watchEffect, watch, nextTick, onUnmounted, type PropType } from "vue";
+import { useQueryClient } from "@tanstack/vue-query";
 import { obtenerTrackMasPopularAlbum } from "@helpers/SpotifyFunctions";
 import defaultImage from "/src/assets/disco.png";
 import DiscDetail from "./DiscDetail.vue";
-import ArtistDetail from "./ArtistDetail.vue";
+import { ArtistDetailsModal } from "@/modules/catalog/artists";
+import { getDiscById } from "@services/discs/discs";
 import VotesModal from "./VotesModal.vue";
+import { usePageScrollLock } from "@/composables/usePageScrollLock";
 import ComentsModal from "./ComentsModal.vue";
-import DiscCalendar from "@views/discsCalendar/DiscCalendar.vue"; // o la ruta real si no está en @views
+import { DiscCalendar } from "@/modules/catalog/calendar";
 import {
   getDiscRates,
   postRateService,
@@ -332,8 +352,9 @@ import {
 } from "@services/pendings/pendings";
 import Swal from "sweetalert2";
 import SwalService from "@services/swal/SwalService";
-import { useAuthStore } from "@stores/auth/auth";
-import { hasMinimumRole } from "@helpers/roles";
+import { useAuthStore } from "@/modules/identity/auth";
+import { hasMinimumRole } from "@/modules/identity/shared";
+import { mutateAndInvalidateDashboardSummary } from "@/app/dashboardSummary";
 
 interface Vote {
   id: string;
@@ -341,22 +362,60 @@ interface Vote {
     id: string;
     username: string;
   };
-  rate: number;
-  cover: number;
+  rate: number | string | null;
+  cover: number | string | null;
 }
 
+interface RatingSavedEvent {
+  discId: string;
+  action: "created" | "updated";
+  musicalRateChanged: boolean;
+  hasMusicalRate: boolean;
+  coverChanged: boolean;
+}
+
+type DiscCardUpdateEvent =
+  | {
+      type: "rating";
+      discId: string;
+      rateId: string | null;
+      rate: number | null;
+      cover: number | null;
+      hasMusicalRate: boolean;
+      hasCover: boolean;
+      averageRate: number | null;
+      averageCover: number | null;
+      voteCount: number;
+    }
+  | {
+      type: "community";
+      discId: string;
+      favoriteId: string | null;
+      pendingId: string | null;
+    };
+
 export default defineComponent({
-  components: { DiscDetail, ArtistDetail, ComentsModal, VotesModal, DiscCalendar }, // Add VotesModal
+  components: { DiscDetail, ArtistDetailsModal, ComentsModal, VotesModal, DiscCalendar },
+  emits: {
+    "rating-saved": (payload: RatingSavedEvent) =>
+      typeof payload.discId === "string" &&
+      (payload.action === "created" || payload.action === "updated"),
+    "community-updated": () => true,
+    "card-updated": (payload: DiscCardUpdateEvent) => typeof payload.discId === "string",
+  },
   props: {
     id: { type: String, required: true },
     image: { type: String, required: true },
     name: { type: String, required: true },
     releaseDate: { type: String, required: true },
     artistName: { type: String, required: true },
+    // Si no llega, se averigua a partir del disco al abrir la ficha del artista.
+    artistId: { type: String, required: false, default: null },
     genreName: { type: String, required: false, default: "" },
     genreColor: { type: String, required: false, default: "grey" },
     link: { type: String, required: false, default: "" },
     averageRate: { type: Number, required: false, default: null },
+    showZeroAverageRate: { type: Boolean, required: false, default: false },
     averageCover: { type: Number, required: false, default: null },
     userDiscRate: { type: String, required: false, default: null },
     rate: { type: Number, required: false, default: null },
@@ -375,9 +434,12 @@ export default defineComponent({
     rateCount: { type: Number, required: false, default: null },
     debut: { type: Boolean, required: false, default: false },
   },
-  setup(props) {
+  setup(props, { emit }) {
     const authStore = useAuthStore();
+    const queryClient = useQueryClient();
     const localRating = ref({ rate: props.rate, cover: props.cover });
+    const savedMusicalRate = ref<number | null>(props.rate == null ? null : Number(props.rate));
+    const savedCoverRate = ref<number | null>(props.cover == null ? null : Number(props.cover));
     const showVotes = ref(false);
     const votes = ref<Vote[]>([]);
     const isEP = computed(() => props.ep);
@@ -395,10 +457,24 @@ export default defineComponent({
         const updatedVotes = await getDiscRates(props.id);
         const rates = updatedVotes.map((v: any) => Number(v.rate)).filter((r: number) => r > 0);
         const covers = updatedVotes.map((v: any) => Number(v.cover)).filter((c: number) => c > 0);
-        if (rates.length) localAverageRate.value = rates.reduce((a: number, b: number) => a + b, 0) / rates.length;
-        if (covers.length) localAverageCover.value = covers.reduce((a: number, b: number) => a + b, 0) / covers.length;
+        localAverageRate.value = rates.length
+          ? rates.reduce((a: number, b: number) => a + b, 0) / rates.length
+          : null;
+        localAverageCover.value = covers.length
+          ? covers.reduce((a: number, b: number) => a + b, 0) / covers.length
+          : null;
         rateCount.value = rates.length; // solo votos a disco (rate > 0)
+        return {
+          averageRate: localAverageRate.value,
+          averageCover: localAverageCover.value,
+          voteCount: rateCount.value,
+        };
       } catch { /* silently ignore, los valores anteriores se mantienen */ }
+      return {
+        averageRate: localAverageRate.value,
+        averageCover: localAverageCover.value,
+        voteCount: rateCount.value ?? 0,
+      };
     };
     const formattedDate = computed(() => {
       const date = new Date(props.releaseDate);
@@ -518,6 +594,13 @@ export default defineComponent({
           SwalService.success("Añadido a Favoritos");
         }
         triggerHeartAnim();
+        emit("community-updated");
+        emit("card-updated", {
+          type: "community",
+          discId: props.id,
+          favoriteId: favoriteId.value,
+          pendingId: pendingId.value,
+        });
       } catch (error) {
         console.error("Error al cambiar el estado de favorito:", error);
         Swal.fire({
@@ -549,6 +632,13 @@ export default defineComponent({
           SwalService.success("Añadido a Pendientes");
         }
         triggerBookmarkAnim();
+        emit("community-updated");
+        emit("card-updated", {
+          type: "community",
+          discId: props.id,
+          favoriteId: favoriteId.value,
+          pendingId: pendingId.value,
+        });
       } catch (error) {
         console.error("Error al cambiar el estado de pendiente:", error);
         Swal.fire({
@@ -572,7 +662,9 @@ export default defineComponent({
         if (!showVotes.value) return; // si se está cerrando, no pida nada
         votes.value = await getDiscRates(props.id);
         // Corregir el contador para contar solo votos a disco (rate > 0)
-        rateCount.value = votes.value.filter((v: any) => Number(v.rate) > 0).length;
+        rateCount.value = new Set(
+          votes.value.filter((vote) => vote.rate !== null).map((vote) => vote.user.id),
+        ).size;
       } catch (error) {
         console.error("Error fetching votes:", error);
         Swal.fire({
@@ -615,26 +707,53 @@ export default defineComponent({
         rate: Number(localRating.value.rate) || null,
         cover: Number(localRating.value.cover) || null,
       };
+      const musicalRateChanged = payload.rate !== savedMusicalRate.value;
+      const coverChanged = payload.cover !== savedCoverRate.value;
+      const action = hasVoted.value ? "updated" : "created";
       try {
         if (payload.rate === 0) payload.rate = null;
         if (payload.cover === 0) payload.cover = null;
         if (!hasVoted.value) {
-          const response = await postRateService(payload);
+          const response = await mutateAndInvalidateDashboardSummary(
+            queryClient,
+            () => postRateService(payload),
+            musicalRateChanged,
+          );
           userDiscRateId.value = response.id;
           hasVoted.value = true;
         } else {
-          await updateRateService(userDiscRateId.value, payload);
+          await mutateAndInvalidateDashboardSummary(
+            queryClient,
+            () => updateRateService(userDiscRateId.value, payload),
+            musicalRateChanged,
+          );
         }
+        savedMusicalRate.value = payload.rate;
+        savedCoverRate.value = payload.cover;
         hasVotedDisc.value = payload.rate !== null && payload.rate > 0;
         hasVotedCover.value = payload.cover !== null && payload.cover > 0;
+        emit("rating-saved", {
+          discId: props.id,
+          action,
+          musicalRateChanged,
+          hasMusicalRate: payload.rate !== null && payload.rate > 0,
+          coverChanged,
+        });
         if (payload.rate && payload.rate > 0)
           SwalService.successImage(payload.rate);
         else SwalService.success("Votación enviada con éxito");
-        try {
-          await refreshAverages(); // actualiza medias y contador en tiempo real
-        } catch {
-          // el voto ya se guardó; el refresco de medias es no crítico
-        }
+
+        const averages = await refreshAverages();
+        emit("card-updated", {
+          type: "rating",
+          discId: props.id,
+          rateId: userDiscRateId.value ?? null,
+          rate: payload.rate,
+          cover: payload.cover,
+          hasMusicalRate: payload.rate !== null && payload.rate > 0,
+          hasCover: payload.cover !== null && payload.cover > 0,
+          ...averages,
+        });
       } catch (error) {
         console.error("Error submitting rating:", error);
         Swal.fire({
@@ -660,12 +779,30 @@ export default defineComponent({
       showDiscDetail.value = false;
     };
 
-    const showArtistDetail = ref(false);
-    const openArtistDetail = () => {
-      showArtistDetail.value = true;
+    // Misma ficha de artista que en la sección Artistas. Necesita el id del artista:
+    // si quien pinta la tarjeta no lo pasa, se obtiene del propio disco al abrirla.
+    const artistModalId = ref<string | null>(null);
+    const showArtistDetail = computed(() => artistModalId.value !== null);
+    const resolvingArtist = ref(false);
+    const openArtistDetail = async () => {
+      if (resolvingArtist.value) return;
+      if (props.artistId) {
+        artistModalId.value = props.artistId;
+        return;
+      }
+      resolvingArtist.value = true;
+      try {
+        const disc = await getDiscById(props.id);
+        if (!disc.artist?.id) throw new Error("Disco sin artista");
+        artistModalId.value = disc.artist.id;
+      } catch {
+        SwalService.error("No se ha podido abrir la ficha del artista.");
+      } finally {
+        resolvingArtist.value = false;
+      }
     };
     const closeArtistDetail = () => {
-      showArtistDetail.value = false;
+      artistModalId.value = null;
     };
 
     // Variables y funciones para el modal de ComentsModal
@@ -1139,6 +1276,9 @@ ctx.textBaseline = "alphabetic";
       averageCover: props.averageCover,
     }));
 
+    // Votos, chat y calendario se abren como modales: bloquean el scroll de la página.
+    usePageScrollLock(() => showVotes.value || showComentsModal.value || showCalendarModal.value);
+
     return {
       localRating,
       formattedDate,
@@ -1164,6 +1304,7 @@ ctx.textBaseline = "alphabetic";
       showDiscDetail,
       discData,
       showArtistDetail,
+      artistModalId,
       openArtistDetail,
       closeArtistDetail,
       showComentsModal,

@@ -8,14 +8,6 @@
     "icon": "fa-solid fa-layer-group"
   },
   {
-    "to": "/disc-list",
-    "label": "Discos",
-    "activeClass": "bg-gray-700",
-    "type": "disc-app",
-    "requiredRole": "user",
-    "icon": "fa-solid fa-compact-disc"
-  },
-  {
     "to": "/rankings",
     "label": "Top Discos",
     "activeClass": "bg-gray-700",
@@ -24,11 +16,19 @@
     "icon": "fa-solid fa-star"
   },
   {
+    "to": "/disc-list",
+    "label": "Discos",
+    "activeClass": "bg-gray-700",
+    "type": "disc-app",
+    "requiredRole": "user",
+    "icon": "fa-solid fa-compact-disc"
+  },
+  {
     "to": "/artists",
     "label": "Artistas",
     "activeClass": "bg-gray-700",
     "type": "disc-app",
-    "requiredRole": "riffvalley",
+    "requiredRole": "user",
     "icon": "fa-solid fa-microphone"
   },
   {
@@ -48,32 +48,32 @@
     "icon": "fa-solid fa-chart-area"
   },
   {
-    "to": "/calendar-baby",
-    "label": "Calendario",
+    "to": "/activity",
+    "label": "Actividad",
     "activeClass": "bg-gray-700",
     "type": "disc-app",
     "requiredRole": "user",
-    "icon": "fa-solid fa-calendar-days"
+    "icon": "fa-solid fa-clock-rotate-left"
   },
   {
-    "to": "/suggest",
-    "label": "Solicitud de discos",
+    "to": "/disc-requests",
+    "label": "Solicitar discos",
     "activeClass": "bg-gray-700",
     "type": "disc-app",
     "requiredRole": "user",
     "icon": "fa-solid fa-lightbulb"
   },
   {
-    "to": "/suggestions",
-    "label": "Bugs y Sugerencias",
+    "to": "/feedback",
+    "label": "Feedback",
     "activeClass": "bg-gray-700",
     "type": "disc-app",
     "requiredRole": "user",
     "icon": "fa-solid fa-bug"
   },
   {
-    "to": "/petitions",
-    "label": "Peticiones",
+    "to": "/admin/disc-requests",
+    "label": "Solicitudes de discos",
     "activeClass": "bg-gray-700",
     "type": "new-discs",
     "requiredRole": "riffvalley",
@@ -203,20 +203,14 @@
       },
       {
         "to": "/users/stats",
-        "label": "Estadísticas",
+        "label": "Estadísticas de uso",
         "requiredRole": "superadmin",
         "icon": "fa-solid fa-chart-bar"
-      },
-      {
-        "to": "/users/activity",
-        "label": "Actividad",
-        "requiredRole": "superadmin",
-        "icon": "fa-solid fa-bolt"
       }
     ]
   },
   {
-    "to": "/suggestions/management",
+    "to": "/admin/feedback",
     "label": "Soporte",
     "activeClass": "bg-gray-700",
     "type": "management",
@@ -258,12 +252,12 @@
     ]
   },
   {
-    "to": "/password",
-    "label": "Perfil",
+    "to": "/ajustes",
+    "label": "Ajustes",
     "activeClass": "bg-gray-700",
     "type": "bottom",
     "requiredRole": "user",
-    "icon": "fa-solid fa-user"
+    "icon": "fa-solid fa-screwdriver-wrench"
   },
   {
     "to": "/how-to-use",

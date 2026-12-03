@@ -31,6 +31,7 @@
       />
 
       <SearchableSelect
+        v-if="showGenreFilter"
         v-model="selectedGenre"
         :options="genres"
         placeholder="Selecciona un género"
@@ -66,6 +67,7 @@
       />
 
       <SearchableSelect
+        v-if="showGenreFilter"
         v-model="selectedGenre"
         :options="genres"
         placeholder="Selecciona un género"
@@ -144,6 +146,7 @@ export default defineComponent({
     showWeekPicker: { type: Boolean, default: true },
     showSearchQuery: { type: Boolean, default: true },
     showCountryFilter: { type: Boolean, default: true },
+    showGenreFilter: { type: Boolean, default: true },
     externalRow1: { type: Boolean, default: false },
 
   },
@@ -152,6 +155,12 @@ export default defineComponent({
     const searchQuery = ref(props.searchQuery);
     const selectedGenre = ref(props.selectedGenre);
     const selectedCountry = ref(props.selectedCountry);
+    watch(() => props.selectedGenre, (value) => {
+      if (selectedGenre.value !== value) selectedGenre.value = value;
+    });
+    watch(() => props.selectedCountry, (value) => {
+      if (selectedCountry.value !== value) selectedCountry.value = value;
+    });
     watch(searchQuery, (v) => emit("update:searchQuery", v));
     watch(selectedGenre, (v) => emit("update:selectedGenre", v));
     watch(selectedCountry, (v) => emit("update:selectedCountry", v));
@@ -398,14 +407,14 @@ export default defineComponent({
 }
 
 html.dark .pill-control,
-:global(html.dark) .pill-control {
+html.dark .pill-control {
   background: #404157 !important;
   color: #ffffff !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
 }
 
 html.dark .pill-control::placeholder,
-:global(html.dark) .pill-control::placeholder {
+html.dark .pill-control::placeholder {
   color: #cbd5e1 !important;
 }
 </style>

@@ -2,7 +2,7 @@
   <div class="p-6 max-w-4xl mx-auto">
     <!-- Header -->
     <div class="mb-6">
-      <h1 class="text-2xl md:text-3xl font-bold dark:text-white">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rv-navy dark:text-white">
         <i class="fa-solid fa-circle-plus mr-2"></i>Añadir Discos
       </h1>
       <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -327,8 +327,7 @@ import type {
   CatalogImportImportedResult,
   ManualImportResponse,
 } from "@services/imports/imports";
-import { updateDisc } from "@services/discs/discs";
-import { resolveSpotifyAlbum } from "@services/spotify/spotifyLookup";
+import { updateDiscFromSpotify } from "@services/spotify/updateDiscFromSpotify";
 import { useCatalogStore } from "@stores/catalog/catalog";
 import SearchableSelect from "@components/SearchableSelect.vue";
 import SwalService from "@services/swal/SwalService";
@@ -425,21 +424,13 @@ export default defineComponent({
         let foundCount = 0;
         for (const item of importedDiscsParsed.value) {
           try {
-            const album = await resolveSpotifyAlbum(
+            const wasUpdated = await updateDiscFromSpotify(
+              item.discId,
               item.discName,
               item.artistName,
             );
-            if (!album) {
-              spotifyFound.value[item.discId] = false;
-              continue;
-            }
-            await updateDisc(item.discId, {
-              link: album.listenUrl,
-              image: album.coverUrl,
-              verified: true,
-            });
-            spotifyFound.value[item.discId] = true;
-            foundCount++;
+            spotifyFound.value[item.discId] = wasUpdated;
+            if (wasUpdated) foundCount++;
           } catch {
             spotifyFound.value[item.discId] = false;
           }

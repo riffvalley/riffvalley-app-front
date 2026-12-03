@@ -110,7 +110,7 @@ const INTERNAL_ROUTES = [
   { path: '/statistics', label: 'Estadísticas' },
   { path: '/calendar', label: 'Calendario' },
   { path: '/import', label: 'Importar' },
-  { path: '/petitions', label: 'Peticiones' },
+  { path: '/admin/disc-requests', label: 'Solicitudes de discos' },
   { path: '/articles', label: 'Artículos' },
   { path: '/recap', label: 'Resumen semanal' },
   { path: '/videos', label: 'Vídeos' },
@@ -378,6 +378,10 @@ defineExpose({ resetSubmitting: () => { submitting.value = false; } });
   color: #fff;
   min-height: 200px;
   font-size: 0.95rem;
+}
+
+.quill-wrapper :deep(.ql-editor p + p) {
+  margin-top: 0.75em;
 }
 
 .quill-wrapper :deep(.ql-editor.ql-blank::before) {

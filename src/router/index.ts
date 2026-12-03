@@ -1,10 +1,11 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { watch } from "vue";
 import type { RouteRecordRaw } from "vue-router";
-import type { UserRole } from "@interfaces/auth";
-import { useAuthStore } from "../stores/auth/auth";
-import { hasMinimumRole } from "@helpers/roles";
+import type { UserRole } from "@/modules/identity/shared";
+import { useAuthStore, type AuthStore } from "@/modules/identity/auth";
+import { hasMinimumRole } from "@/modules/identity/shared";
 
-import Login from "@views/loginPage/LoginPage.vue";
+import Login from "@/modules/identity/auth/login/LoginView.vue";
 
 declare module "vue-router" {
   interface RouteMeta {
@@ -17,19 +18,19 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: "/",
     name: "Home",
-    component: () => import("@views/dashboard/DashboardPage.vue"),
+    component: () => import("@/modules/dashboard"),
     meta: { requiresAuth: true },
   },
   {
     path: "/rankings",
     name: "Rankings",
-    component: () => import("@views/homePage/HomePage.vue"),
+    component: () => import("@/modules/catalog/top-discs/presentation/views/TopDiscsView.vue"),
     meta: { requiresAuth: true },
   },
   {
     path: "/disc-list",
     name: "DiscList",
-    component: () => import("@views/discsList/DiscList.vue"),
+    component: () => import("@/modules/catalog/discs/presentation/views/DiscListView.vue"),
     meta: { requiresAuth: true },
   },
   {
@@ -39,15 +40,28 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true },
   },
   {
+    path: "/profile/:userId",
+    name: "PublicUserProfile",
+    component: () =>
+      import("@/modules/community/public-profile/presentation/views/PublicProfileModal.vue"),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/activity",
+    name: "Activity",
+    component: () => import("@/modules/activity/presentation/views/ActivityView.vue"),
+    meta: { requiresAuth: true, requiresRole: "user" },
+  },
+  {
     path: "/calendar",
     name: "Calendar",
-    component: () => import("@views/discsCalendar/DiscCalendar.vue"),
-    meta: { requiresAuth: true, requiresRole: "riffvalley" },
+    component: () => import("@/modules/catalog/calendar/presentation/views/CalendarRoleView.vue"),
+    meta: { requiresAuth: true, requiresRole: "user" },
   },
   {
     path: "/calendar-baby",
-    name: "CalendarBaby",
-    component: () => import("@views/discsCalendarBaby/DiscCalendarBaby.vue"),
+    name: "CalendarBabyCompatibility",
+    redirect: { name: "Calendar" },
     meta: { requiresAuth: true, requiresRole: "user" },
   },
   {
@@ -57,28 +71,48 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, requiresRole: "superadmin" },
   },
   {
-    path: "/suggest",
-    name: "Suggest",
-    component: () => import("@views/importPage/SuggestPage.vue"),
+    path: "/disc-requests",
+    name: "DiscRequests",
+    component: () => import("@/modules/requests/presentation/views/SuggestPage.vue"),
     meta: { requiresAuth: true, requiresRole: "user" },
   },
   {
-    path: "/petitions",
-    name: "Petitions",
-    component: () => import("@views/petitions/PetitionsPage.vue"),
+    path: "/admin/disc-requests",
+    name: "AdminDiscRequests",
+    component: () => import("@/modules/requests/presentation/views/PetitionsPage.vue"),
     meta: { requiresAuth: true, requiresRole: "riffvalley" },
   },
   {
-    path: "/suggestions",
-    name: "Suggestions",
-    component: () => import("@views/suggestions/SuggestionsPage.vue"),
+    path: "/feedback",
+    name: "Feedback",
+    component: () => import("@/modules/feedback/presentation/views/FeedbackView.vue"),
     meta: { requiresAuth: true },
   },
   {
-    path: "/suggestions/management",
-    name: "SuggestionsManagement",
-    component: () => import("@views/suggestions/SuggestionsManagement.vue"),
+    path: "/suggest",
+    name: "LegacySuggest",
+    redirect: (to) => ({ name: "DiscRequests", query: to.query, hash: to.hash }),
+  },
+  {
+    path: "/petitions",
+    name: "LegacyPetitions",
+    redirect: (to) => ({ name: "AdminDiscRequests", query: to.query, hash: to.hash }),
+  },
+  {
+    path: "/suggestions",
+    name: "LegacySuggestions",
+    redirect: (to) => ({ name: "Feedback", query: to.query, hash: to.hash }),
+  },
+  {
+    path: "/admin/feedback",
+    name: "AdminFeedback",
+    component: () => import("@/modules/feedback/presentation/views/FeedbackManagementView.vue"),
     meta: { requiresAuth: true, requiresRole: "superadmin" },
+  },
+  {
+    path: "/suggestions/management",
+    name: "LegacySuggestionsManagement",
+    redirect: (to) => ({ name: "AdminFeedback", query: to.query, hash: to.hash }),
   },
   {
     path: "/recap",
@@ -89,7 +123,8 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: "/content-calendar",
     name: "ContentCalendar",
-    component: () => import("@views/contentCalendar/ContentCalendar.vue"),
+    component: () =>
+      import("@/modules/editorial/content-calendar/presentation/views/ContentCalendar.vue"),
     meta: { requiresAuth: true, requiresRole: "riffvalley" },
   },
   {
@@ -105,27 +140,57 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, requiresRole: "riffvalley" },
   },
   {
-    path: "/password",
-    name: "Password",
-    component: () => import("@views/password/PasswordChange.vue"),
+    path: "/ajustes",
+    name: "Settings",
+    component: () => import("@/modules/identity/account/password-change/PasswordChangeView.vue"),
     meta: { requiresAuth: true },
+  },
+  {
+    // Dirección antigua de la sección (antes «Perfil»): se mantiene para que los enlaces guardados sigan funcionando.
+    path: "/password",
+    redirect: "/ajustes",
   },
   {
     path: "/users",
     name: "Users",
-    component: () => import("@views/users/ManageUsers.vue"),
+    component: () => import("@/modules/identity/users/user-management/UserManagementView.vue"),
     meta: { requiresAuth: true, requiresRole: "superadmin" },
   },
   {
     path: "/users/stats",
-    name: "UserStats",
-    component: () => import("@views/users/AdminStats.vue"),
+    meta: { requiresAuth: true, requiresRole: "superadmin" },
+    component: () => import("@/modules/identity/activity/layout/UserStatisticsLayout.vue"),
+    children: [
+      {
+        path: "",
+        name: "UserStats",
+        component: () => import("@/modules/identity/activity/overview/UserStatisticsView.vue"),
+        meta: { requiresAuth: true, requiresRole: "superadmin" },
+      },
+      {
+        path: "users",
+        name: "UserStatsUsers",
+        component: () => import("@/modules/identity/activity/user-activity/UserActivityView.vue"),
+        meta: { requiresAuth: true, requiresRole: "superadmin" },
+      },
+      {
+        path: "inactivity",
+        name: "UserStatsInactivity",
+        component: () => import("@/modules/identity/activity/inactivity/UserInactivityView.vue"),
+        meta: { requiresAuth: true, requiresRole: "superadmin" },
+      },
+    ],
+  },
+  {
+    path: "/users/inactivity",
+    name: "UserInactivity",
+    redirect: (to) => ({ name: "UserStatsInactivity", query: to.query, hash: to.hash }),
     meta: { requiresAuth: true, requiresRole: "superadmin" },
   },
   {
     path: "/users/activity",
     name: "UserActivity",
-    component: () => import("@views/users/UserActivity.vue"),
+    redirect: (to) => ({ name: "UserStatsUsers", query: to.query, hash: to.hash }),
     meta: { requiresAuth: true, requiresRole: "superadmin" },
   },
   {
@@ -193,14 +258,16 @@ const routes: Array<RouteRecordRaw> = [
       {
         path: "list",
         name: "ReunionsList",
-        component: () => import("@views/reunions/ListReunion.vue"),
+        component: () =>
+          import("@/modules/editorial/reunions/presentation/views/ReunionsListView.vue"),
         meta: { requiresAuth: true, requiresRole: "riffvalley" },
         props: true,
       },
       {
         path: ":id",
         name: "EditReunion",
-        component: () => import("@views/reunions/EditReunion.vue"),
+        component: () =>
+          import("@/modules/editorial/reunions/presentation/views/ReunionDetailView.vue"),
         meta: { requiresAuth: true, requiresRole: "riffvalley" },
         props: true,
       },
@@ -210,6 +277,16 @@ const routes: Array<RouteRecordRaw> = [
     path: "/login",
     name: "Login",
     component: Login,
+  },
+  {
+    path: "/forgot-password",
+    name: "ForgotPassword",
+    component: () => import("@/modules/identity/auth/password-recovery/ForgotPasswordView.vue"),
+  },
+  {
+    path: "/reset-password",
+    name: "ResetPassword",
+    component: () => import("@/modules/identity/auth/password-recovery/ResetPasswordView.vue"),
   },
   {
     path: "/how-to-use",
@@ -243,25 +320,28 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: "/discos/radar",
     name: "RadarNovedades",
-    component: () => import("@views/discos/RadarNovedades.vue"),
+    component: () =>
+      import("@/modules/editorial/lists/radar/presentation/views/RadarListsView.vue"),
     meta: { requiresAuth: true, requiresRole: "riffvalley" },
   },
   {
     path: "/discos/radar/:id",
     name: "RadarDetalle",
-    component: () => import("@views/discos/RadarDetalle.vue"),
+    component: () =>
+      import("@/modules/editorial/lists/radar/presentation/views/RadarDetailView.vue"),
     meta: { requiresAuth: true, requiresRole: "riffvalley" },
   },
   {
     path: "/discos/mejores",
     name: "MejoresDiscos",
-    component: () => import("@views/discos/MejoresDiscos.vue"),
+    component: () => import("@/modules/editorial/lists/best/presentation/views/BestListsView.vue"),
     meta: { requiresAuth: true, requiresRole: "riffvalley" },
   },
   {
     path: "/discos/mejores/:id",
     name: "MejoresDetalle",
-    component: () => import("@views/discos/MejoresDetalle.vue"),
+    component: () =>
+      import("@/modules/editorial/lists/best/presentation/views/BestListDetailView.vue"),
     meta: { requiresAuth: true, requiresRole: "riffvalley" },
   },
   {
@@ -280,8 +360,9 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: "/artists",
     name: "ArtistManagement",
-    component: () => import("@views/artists/ArtistManagement.vue"),
-    meta: { requiresAuth: true, requiresRole: "riffvalley" },
+    component: () =>
+      import("@/modules/catalog/artists/presentation/views/ArtistManagementView.vue"),
+    meta: { requiresAuth: true, requiresRole: "user" },
   },
   {
     path: "/national-releases/form",
@@ -326,10 +407,42 @@ const router = createRouter({
   routes,
 });
 
+let stopActiveRouteAuthorizationWatch: (() => void) | undefined;
+let activeRouteAuthorizationStore: AuthStore | undefined;
+
+function watchActiveRouteAuthorization(authStore: AuthStore) {
+  if (activeRouteAuthorizationStore === authStore) return;
+  stopActiveRouteAuthorizationWatch?.();
+  activeRouteAuthorizationStore = authStore;
+
+  stopActiveRouteAuthorizationWatch = watch(
+    [
+      () => authStore.authStatus,
+      () => authStore.role,
+      () => router.currentRoute.value.meta.requiresRole,
+    ],
+    ([status, role, requiredRole]) => {
+      if (status === "anonymous") {
+        if (router.currentRoute.value.meta.requiresAuth) {
+          void router.replace({ name: "Login" });
+        }
+      } else if (
+        requiredRole &&
+        status === "authenticated" &&
+        !hasMinimumRole(role, requiredRole)
+      ) {
+        void router.replace({ name: "Forbidden" });
+      }
+    },
+    { flush: "sync" }
+  );
+}
+
 router.beforeEach(async (to) => {
   const authStore = useAuthStore();
+  watchActiveRouteAuthorization(authStore);
 
-  const isMaintenance = import.meta.env.VITE_MAINTENANCE_MODE === 'true';
+  const isMaintenance = import.meta.env.VITE_MAINTENANCE_MODE === "true";
 
   if (isMaintenance && to.name !== "Maintenance") {
     return { name: "Maintenance" };
@@ -338,7 +451,12 @@ router.beforeEach(async (to) => {
   const authStatus = await authStore.initializeAuth();
   if (authStatus === "error") {
     // Keep the existing password login reachable when session recovery is unavailable.
-    if (["Login", "Maintenance", "NotFound"].includes(String(to.name))) return true;
+    if (
+      ["Login", "ForgotPassword", "ResetPassword", "Maintenance", "NotFound"].includes(
+        String(to.name)
+      )
+    )
+      return true;
     // A temporary Identity failure must not be interpreted as an anonymous session.
     return false;
   }

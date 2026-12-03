@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted } from 'vue';
+import { usePageScrollLock } from "@/composables/usePageScrollLock";
 import { QuillEditor } from '@vueup/vue-quill';
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
 import { getDiscSpotifyTracks, type DiscSpotifyTrack } from '@services/discs/discs';
@@ -194,8 +195,8 @@ function handleClose() {
   emit('close');
 }
 
-onMounted(() => { document.body.style.overflow = 'hidden'; });
-onUnmounted(() => { document.body.style.overflow = ''; });
+// Bloquea el scroll de la página de detrás mientras el modal está abierto.
+usePageScrollLock();
 </script>
 
 <template>
@@ -481,6 +482,10 @@ html.dark .modal-btn-cancel:hover {
   border-radius: 0 0 8px 8px;
   min-height: 200px;
   font-size: 0.95rem;
+}
+
+.quill-wrapper :deep(.ql-editor p + p) {
+  margin-top: 0.75em;
 }
 
 .quill-wrapper :deep(.ql-editor.ql-blank::before) {

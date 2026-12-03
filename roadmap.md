@@ -1,7 +1,35 @@
 # Roadmaps
 
+- [Migración del frontend principal a Cloudflare (CF-1–CF-4)](roadmap/cloudflare-migration.md): CF-1–CF-3 completadas; CF-4 detenida tras HTTP 522, con el CNAME anterior restaurado pero el hostname aún sin recuperar.
+- [Documentación del frontend](docs/frontend/index.md): índice de fuentes canónicas y roadmaps históricos.
+- [Editorial — frontend](roadmap/editorial/README.md): índice de iniciativas editoriales; Content Calendar (E-CC) auditado y con roadmap pendiente de revisión.
+- [Radar y Mejores del Mes (RM-1–RM-5)](roadmap/editorial/radar-mejores.md): RM-1, RM-2, RM-2b, RM-3, RM-4, RM-4b y RM-5 completadas; Radar y Mejores del Mes están oficialmente cerrados. El roadmap conserva aceptación, arquitectura, evidencia histórica y limitaciones.
+- [Content Calendar en tiempo real (SSE-4)](roadmap/editorial/content-calendar-realtime.md): consumidor SSE y sincronización de calendario completados; SSE-5 permanece sin iniciar.
+- [Sistema de diseño frontend (DS-1–DS-5)](roadmap/dashboard.md): guía visual disponible para futuros desarrollos; fase de Dashboard cerrada por decisión del usuario. DS-1–DS-3 y DS-4a–DS-4d completadas; DS-4e–DS-4j descartadas y DS-5 cancelada (no se presentan como implementadas).
+- [Layout y Sidebar (L-0–L-7)](roadmap/layout.md): auditorías, integración del resumen, limpieza legacy y regresión/cierre local completados con limitaciones documentadas.
+- [Dashboard](roadmap/dashboard.md): once widgets implementados, reorganización modular D-MOD-1–D-MOD-4d completada y frontend Dashboard oficialmente cerrado; no quedan tareas frontend abiertas en su roadmap actual.
+- [Arquitectura modular frontend — historial](roadmap/frontend-architecture.md): auditoría, decisiones y planificación conservadas; la [arquitectura vigente](docs/frontend/architecture.md) está en la documentación canónica.
+- [Calidad frontend (FQ-1/FQ-2)](roadmap/frontend-quality.md): auditoría, gates y migración documental; FQ-5 se auditó localmente, pero sigue sin cerrar por fallos en los checks incrementales de Identity y comparaciones incompletas.
+- [Organización estructural de Identity](roadmap/identity-structure.md): inventario por archivo, ownership y plan de reorganización física sin cambios funcionales.
+- [Lógica de vistas Identity (I1-12)](roadmap/identity-logic.md): auditoría contrastada de siete vistas, extracciones acotadas y regresión funcional pendiente.
 - [Migración frontend al modelo de rol único](roadmap/roles.md): inventario, contratos/store, guards/navegación, administración de usuarios y regresión.
+- [Actividad — roadmap frontend (ACT-FE-1–ACT-FE-6)](roadmap/activity.md): ACT-FE-1–ACT-FE-6 completadas y Actividad frontend cerrada para el alcance acordado. La integración PostgreSQL real de ACT-BE-5 sigue pendiente de verificación en backend.
+- [Estadísticas — roadmap frontend (EST-FE-1–EST-FE-6)](roadmap/statistics.md): EST-FE-1 a EST-FE-6 y EST-FE-M1–M3 completadas; Estadísticas queda cerrada a nivel de implementación. La validación SQL PostgreSQL sigue pendiente en backend.
+- [Solicitudes de discos (SD-1–SD-2 y mejora posterior SD-3)](roadmap/requests.md): Requests sigue **COMPLETADO Y CERRADO** desde SD-2; SD-3 se registra como mejora posterior de URLs y navegación, completada sin cambios a contratos backend.
+- [Feedback (FB-1–FB-2)](roadmap/feedback.md): auditoría y modularización completadas; Feedback queda **COMPLETADO Y CERRADO** para el alcance acordado.
+- [Community — frontend](roadmap/community/README.md): perfil público musical PERF-03a/03b/04 completado y aceptado visual y funcionalmente; auditoría, evidencia y cierre en sus roadmaps enlazados.
+- [Auditoría de gestión: Feedback, Versiones y Noticias](roadmap/admin-feedback-versions-news-audit.md): MGT-1, MGT-2 y MGT-2b–MGT-2e completadas; backend MGT-2a desplegado y migración verificada; MGT-2f en revisión hasta validar Feedback integrado en beta; obligatoriedad definitiva de categoría pendiente hasta que todos los frontends activos usen el nuevo formulario.
 - [Artists Management](roadmap/artists-management.md): seguimiento frontend de BC-ART-4.F.
+- [Catalog — Artistas (CAT-ART)](roadmap/catalog/cat-art-1-auditoria-artistas.md): CAT-ART-5 y CAT-ART-6 completadas; Artistas queda cerrado funcional y arquitectónicamente para el alcance acordado; CAT-ART-3 descartada. La [revisión final](roadmap/catalog/cat-art-5-revision-cierre.md) registra la auditoría de fronteras, evidencia y riesgos. [CAT-ART-2e — Filtro por género](roadmap/catalog/cat-art-2e-filtro-genero.md) documenta implementación y evidencia.
+- [CAT-ART-2a — Auditoría y seguimiento del modal](roadmap/catalog/cat-art-2a-auditoria-modal-artistas.md): auditoría, ficha compartida por ID y límites del orden de discografía.
 - [Catalog Import](roadmap/catalog-import.md): seguimiento frontend del contrato único de importación.
 - [Catalog Overview](roadmap/catalog-overview.md): seguimiento frontend de BC-OVR-1.
+- [Catalog — Discos (CAT-DISC)](roadmap/catalog-discs-audit.md): sección completada y cerrada para el alcance acordado el 2026-10-29; CAT-DISC-1–3g, 4a–4b, 5a–5e y 6a–6d completadas. CAT-DISC-4c conserva implementación pendiente de decisión y 4d–4e quedan diferidas, sin marcarse como resueltas.
+- [Catalog — Calendario (CAT-CAL)](roadmap/catalog/calendar.md): CAT-CAL-1–4 y CAT-CAL-5a–5d completadas. Calendario de lanzamientos cerrado funcional, arquitectónicamente y tras la simplificación del código para el alcance acordado; `/content-calendar` permanece fuera de alcance.
+- [Filtros guardados (CAT-DISC-6a–6d)](roadmap/catalog-discs-saved-filters-design.md): diseño, persistencia JSONB/CRUD por usuario, frontend y regresión focalizada completados y cerrados; migración pendiente de aplicación en entornos donde aún no se haya ejecutado.
+- [CAT-DISC-5 — Autocompletado de Discos](roadmap/catalog-discs-audit.md#cat-disc-5d--revisi%C3%B3n-final-y-cierre): CAT-DISC-5a, 5b, 5b.1, 5c y 5e completadas; revisión final 5d completada y bloque cerrado. Los smoke tests y las verificaciones anteriores se registran como evidencia previa, con sus límites.
+- [Especificación UX/UI de filtros de Discos (CAT-DISC-4a)](roadmap/catalog-discs-ux-spec.md): estructura aprobada; 4b completada localmente y 4c auditada; la implementación de mejoras queda pendiente de decisión.
+- [Auditoría de contadores y transiciones (CAT-DISC-4c)](roadmap/catalog-discs-counters-transitions-audit.md): semántica por modo, filtros, carga, paginación y accesibilidad; auditoría completada, implementación pendiente de decisión.
+- [Catalog — Top discos (C-TOP)](roadmap/catalog-top-discs.md): C-TOP-1–12 y la mejora posterior C-TOP-F1 completadas; Top Discs separa votados y pinned sin votos, reservando el Top 3 para discos con votos. Se conserva el máximo backend de 11.
+- [CAT-DISC-3a — Auditoría de consumidores y contratos](roadmap/catalog/cat-disc-3a-auditoria-consumidores-contratos.md): análisis documental completado; alternativa C recomendada y CAT-DISC-3b+ pendientes de aprobación.
 - [Sesiones renovables (BC-ID-7)](roadmap/renewable-sessions.md): bloque completado; App usa `refresh-v1` y la siguiente fase es BC-ID-8 — Migración de Wiki.

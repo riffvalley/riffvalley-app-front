@@ -1,6 +1,6 @@
 <template>
   <div class="p-6 space-y-6 min-h-screen bg-white dark:bg-rv-darkBg dark:text-gray-200">
-    <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white"><i class="fa-solid fa-code-branch mr-2"></i>Gestionar versiones</h1>
+    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rv-navy dark:text-white"><i class="fa-solid fa-code-branch mr-2"></i>Gestionar versiones</h1>
 
     <!-- Barra de acciones -->
     <div class="flex items-center gap-3">
@@ -309,6 +309,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
+import { useQueryClient } from '@tanstack/vue-query';
 import { useRouter } from 'vue-router';
 import SwalService from '@services/swal/SwalService';
 import type {
@@ -324,8 +325,10 @@ import {
   updateVersionItem,
   removeVersionItem,
 } from '@services/versions/versions';
+import { mutateAndInvalidateSidebarSummary } from '@/app/sidebarSummary';
 
 const router = useRouter();
+const queryClient = useQueryClient();
 
 
 const versions = ref<Version[]>([]);
@@ -446,7 +449,7 @@ async function createVersionFromModal() {
       notes: createForm.value.notes || undefined,
     };
 
-    const created = await createVersion(dto);
+    const created = await mutateAndInvalidateSidebarSummary(queryClient, () => createVersion(dto));
 
     // Asegurar que items existe
     if (!created.items) {
@@ -486,9 +489,9 @@ async function saveVersionName() {
   }
 
   try {
-    const updated = await updateVersion(editNameForm.value.versionId, {
+    const updated = await mutateAndInvalidateSidebarSummary(queryClient, () => updateVersion(editNameForm.value.versionId, {
       version: editNameForm.value.version,
-    });
+    }));
 
     const version = versions.value.find(v => v.id === editNameForm.value.versionId);
     if (version) {

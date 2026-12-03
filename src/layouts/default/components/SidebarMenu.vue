@@ -1,5 +1,5 @@
 <template>
-  <aside :class="[
+  <aside id="sidebar-menu" :class="[
     'w-72 bg-rv-navy text-white fixed left-0 top-0 z-30 transform transition-transform duration-300 h-screen flex flex-col border-r border-white/10 dark:border-r-2 dark:border-white/20',
     menuVisible ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
   ]">
@@ -8,13 +8,22 @@
     <div class="p-5 flex items-center gap-3 shrink-0 pl-6 bg-rv-navy">
       <img src="/LOGO-RIFF-VALLEY.svg" class="w-8 h-8 drop-shadow-sm" />
 
-      <div class="flex items-baseline gap-1 relative top-[1px]">
+      <div class="flex items-baseline gap-1 relative top-[1px] whitespace-nowrap">
         <span class="font-brand text-3xl tracking-wide opacity-90 drop-shadow-sm">
           RIFF VALLEY
         </span>
 
         <span class="text-sm font-medium tracking-widest lowercase text-white/75">
           app
+        </span>
+
+        <!-- La etiqueta BETA va debajo, alineada a la derecha: al lado del nombre lo partía en dos líneas. -->
+        <span
+          v-if="isBetaEnvironment"
+          data-testid="beta-environment-badge"
+          class="absolute right-0 top-full inline-flex items-center rounded-full border border-rv-pink bg-white px-1 py-0.5 text-[8px] font-bold leading-none tracking-wider text-rv-navy"
+        >
+          BETA
         </span>
       </div>
     </div>
@@ -109,10 +118,10 @@
               Gestión
             </div>
             <span
-              v-if="supportStore.unreadCount > 0"
+              v-if="unreadSuggestionsCount !== undefined && unreadSuggestionsCount > 0"
               class="ml-2 bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1"
             >
-              {{ supportStore.unreadCount > 99 ? '99+' : supportStore.unreadCount }}
+              {{ unreadSuggestionsCount > 99 ? '99+' : unreadSuggestionsCount }}
             </span>
             <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200 group-open/area:rotate-180"></i>
           </summary>
@@ -161,10 +170,10 @@
                 <i :class="[route.icon, 'text-base w-5 text-center mr-3']"></i>
                 {{ route.label }}
                 <span
-                  v-if="route.to === '/suggestions/management' && supportStore.unreadCount > 0"
+                  v-if="route.to === '/admin/feedback' && unreadSuggestionsCount !== undefined && unreadSuggestionsCount > 0"
                   class="ml-auto bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1"
                 >
-                  {{ supportStore.unreadCount > 99 ? '99+' : supportStore.unreadCount }}
+                  {{ unreadSuggestionsCount > 99 ? '99+' : unreadSuggestionsCount }}
                 </span>
               </router-link>
 
@@ -180,10 +189,10 @@
             <i class="fa-solid fa-circle-plus text-base w-5 text-center mr-3"></i>
             Nuevos Discos
             <span
-              v-if="petitionsStore.pendingCount > 0"
+              v-if="pendingRequestsCount !== undefined && pendingRequestsCount > 0"
               class="ml-2 bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1"
             >
-              {{ petitionsStore.pendingCount > 99 ? '99+' : petitionsStore.pendingCount }}
+              {{ pendingRequestsCount > 99 ? '99+' : pendingRequestsCount }}
             </span>
             </span>
             <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200 group-open/area:rotate-180"></i>
@@ -197,10 +206,10 @@
                 <i :class="[route.icon, 'text-base w-5 text-center mr-3']"></i>
                 {{ route.label }}
                 <span
-                  v-if="route.to === '/petitions' && petitionsStore.pendingCount > 0"
+                  v-if="route.to === '/admin/disc-requests' && pendingRequestsCount !== undefined && pendingRequestsCount > 0"
                   class="ml-auto bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1"
                 >
-                  {{ petitionsStore.pendingCount > 99 ? '99+' : petitionsStore.pendingCount }}
+                  {{ pendingRequestsCount > 99 ? '99+' : pendingRequestsCount }}
                 </span>
               </router-link>
             </li>
@@ -253,7 +262,7 @@
   <label class="col-start-2 justify-self-end flex shrink-0 items-center justify-end pr-2 gap-3 text-white/75 cursor-pointer">
     <!-- Sol -->
     <i
-      class="fa-regular fa-sun text-base transition-colors"
+      class="fa-regular fa-sun text-base transition-colors" aria-hidden="true"
       :class="!isDark ? 'text-rv-pink' : 'text-white/45'"
     ></i>
 
@@ -261,13 +270,14 @@
     <button
       type="button"
       role="switch"
+      aria-label="Modo oscuro"
       :aria-checked="isDark"
       @click="$emit('toggle-theme')"
-      class="relative w-11 h-6 rounded-full transition-all duration-300
+      class="relative w-11 h-6 p-0 rounded-full transition-all duration-300
         border border-white/20
         bg-white/15 hover:bg-white/25
         outline-none focus:outline-none focus-visible:outline-none
-        ring-0 focus:ring-0 focus-visible:ring-0"
+        ring-0 focus:ring-0 focus-visible:ring-2 focus-visible:ring-rv-pink focus-visible:ring-offset-2 focus-visible:ring-offset-rv-navy"
     >
       <span
         class="absolute top-1/2 left-0.5 -translate-y-1/2
@@ -279,7 +289,7 @@
 
     <!-- Luna -->
     <i
-      class="fa-solid fa-moon text-base transition-colors"
+      class="fa-solid fa-moon text-base transition-colors" aria-hidden="true"
       :class="isDark ? 'text-rv-pink' : 'text-white/45'"
     ></i>
   </label>
@@ -311,17 +321,15 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, computed, ref, onMounted } from 'vue';
+import { defineComponent, computed, ref } from 'vue';
 import router from '/src/router';
-import { useAuthStore } from '@stores/auth/auth.ts';
+import { useAuthStore } from '@/modules/identity/auth';
+import { useDashboardPreferences } from '@/modules/identity/account';
 import SwalService from '@services/swal/SwalService';
-import { getLatestPublicVersion } from '@services/versions/versions';
-import { getAllRequests } from '@services/requests/requests';
-import { getSuggestions } from '@services/suggestions/suggestions';
 import { useSupportStore } from '@stores/support/support';
-import { usePetitionsStore } from '@stores/petitions/petitions';
-import { hasMinimumRole } from '@helpers/roles';
-import type { UserRole } from '@interfaces/auth';
+import { hasMinimumRole } from '@/modules/identity/shared';
+import type { UserRole } from '@/modules/identity/shared';
+import { useSidebarSummaryQuery } from '@/app/sidebarSummary';
 import routesData from './routes.json';
 
 // Tipo actualizado con 'new-discs'
@@ -352,11 +360,18 @@ props: {
 },
 emits: ['close-menu', 'toggle-theme'],
   setup(_, { emit }) {
+    const isBetaEnvironment = import.meta.env.VITE_APP_ENV === 'beta';
     const authStore = useAuthStore();
+    const dashboardPreferencesStore = useDashboardPreferences();
     const supportStore = useSupportStore();
-    const petitionsStore = usePetitionsStore();
     const allRoutes = routesData as AppRoute[];
-    const latestVersion = ref<string | null>(null);
+    const sidebarSummary = useSidebarSummaryQuery();
+    const latestVersion = computed(() => sidebarSummary.data.value?.version.latest ?? null);
+    const pendingRequestsCount = computed(() => sidebarSummary.data.value?.petitions?.pending);
+    const unreadSuggestionsCount = computed(() => {
+      const ids = sidebarSummary.data.value?.suggestions?.inProgressIds;
+      return ids?.filter((id) => !supportStore.isRead(id)).length;
+    });
 
     const handleLogout = async () => {
       const logoutRequest = authStore.logout();
@@ -407,7 +422,7 @@ emits: ['close-menu', 'toggle-theme'],
     const canSeeRiffValleyArea = computed(() => hasMinimumRole(authStore.role, 'riffvalley'));
     const canSeeManagementArea = computed(() => hasMinimumRole(authStore.role, 'superadmin'));
     const showAreaSelector = computed(() => canSeeRiffValleyArea.value || canSeeManagementArea.value);
-    const showAllAreas = computed(() => !authStore.dashboardButtonsEnabled);
+    const showAllAreas = computed(() => !dashboardPreferencesStore.dashboardButtonsEnabled);
 
     // Nuevos Discos vive en la pestaña Gestión: el equipo editorial sin superadmin
     // solo verán ahí los discos nuevos (el resto de Gestión se filtra por rol).
@@ -453,30 +468,6 @@ emits: ['close-menu', 'toggle-theme'],
       selectedArea.value = id;
     };
 
-    // Fetch latest public version + badge counts
-    onMounted(async () => {
-      try {
-        const data = await getLatestPublicVersion();
-        if (data) latestVersion.value = data.version;
-      } catch {}
-
-      if (hasMinimumRole(authStore.role, 'riffvalley')) {
-        try {
-          const result = await getAllRequests();
-          const reqs: any[] = Array.isArray(result) ? result : ((result as any).data ?? []);
-          petitionsStore.setPendingCount(reqs.filter((r: any) => r.status === 'pending').length);
-        } catch {}
-      }
-
-      if (hasMinimumRole(authStore.role, 'superadmin')) {
-        try {
-          const result = await getSuggestions({ status: 'in_progress' });
-          const items: any[] = Array.isArray(result) ? result : ((result as any).data ?? []);
-          supportStore.setPendingIds(items.map((s: any) => s.id));
-        } catch {}
-      }
-    });
-
     // Computed version display with fallback
     const versionDisplay = computed(() => {
       return latestVersion.value ? `version ${latestVersion.value}` : 'version-';
@@ -485,8 +476,8 @@ emits: ['close-menu', 'toggle-theme'],
     return {
       handleLogout,
       closeMenu,
-      supportStore,
-      petitionsStore,
+      pendingRequestsCount,
+      unreadSuggestionsCount,
       logoutLabel: 'Cerrar sesión',
       filteredDiscAppRoutes,
       filteredNewDiscsRoutes,
@@ -500,6 +491,7 @@ emits: ['close-menu', 'toggle-theme'],
       selectedArea,
       setArea,
       newDiscsAreaId,
+      isBetaEnvironment,
     };
   },
 });
