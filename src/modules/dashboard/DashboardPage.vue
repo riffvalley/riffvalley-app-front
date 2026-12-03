@@ -63,6 +63,11 @@
         <DashboardLatestVotesWidget />
       </template>
 
+      <!-- Accesos directos a Discos con fechas precargadas -->
+      <template #accesosDirectos>
+        <DashboardShortcutsWidget />
+      </template>
+
       <!-- Crea tu propia aventura -->
       <template #aventura>
       <div class="bg-white dark:bg-rv-darkSurface rounded-2xl border border-gray-200 dark:border-white/10 shadow-sm overflow-hidden flex flex-col flex-1">
@@ -75,6 +80,21 @@
       </template>
 
     </DashboardWidgetGrid>
+
+    <!-- Pie: acceso discreto al modal de personalizar (solo con sesión: se guarda en tu cuenta) -->
+    <div v-if="hasSession" class="mt-10 flex justify-center">
+      <button
+        type="button"
+        data-test="dashboard-customize"
+        aria-haspopup="dialog"
+        class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white/60 px-4 py-2 text-xs font-semibold text-gray-500 transition-colors duration-150 hover:border-rv-pink hover:text-rv-pink dark:border-white/10 dark:bg-white/5 dark:text-gray-400 dark:hover:border-rv-pink dark:hover:text-white focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-pink"
+        @click="customizeOpen = true"
+      >
+        <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+        Personalizar
+      </button>
+    </div>
+    <DashboardCustomizeDialog v-model:open="customizeOpen" />
 
   </div>
 
@@ -115,11 +135,13 @@ import DashboardTop3Widget from "@/modules/dashboard/widgets/top-rated/component
 import DashboardLatestVotesWidget from "@/modules/dashboard/widgets/latest-votes/components/DashboardLatestVotesWidget.vue";
 import DashboardMusicalWorldWidget from "@/modules/dashboard/widgets/musical-world/components/DashboardMusicalWorldWidget.vue";
 import DashboardFavoriteArtistsWidget from "@/modules/dashboard/widgets/artists/components/DashboardFavoriteArtistsWidget.vue";
+import DashboardCustomizeDialog from "@/modules/identity/account/preferences/components/DashboardCustomizeDialog.vue";
+import DashboardShortcutsWidget from "@/modules/dashboard/widgets/shortcuts/components/DashboardShortcutsWidget.vue";
 import { useDashboardSummaryQuery } from "@/app/dashboardSummary";
 
 export default defineComponent({
   name: "DashboardPage",
-  components: { NewsFeed, AdventureModule, DashboardWelcomeBanner, DashboardWidgetGrid, RandomDiscWidget, DashboardCoverOfDayWidget, DashboardCommunityWidget, DashboardCemeteryWidget, DashboardTop3Widget, DashboardLatestVotesWidget, DashboardMusicalWorldWidget, DashboardFavoriteArtistsWidget },
+  components: { NewsFeed, AdventureModule, DashboardWelcomeBanner, DashboardWidgetGrid, RandomDiscWidget, DashboardCoverOfDayWidget, DashboardCommunityWidget, DashboardCemeteryWidget, DashboardTop3Widget, DashboardLatestVotesWidget, DashboardMusicalWorldWidget, DashboardFavoriteArtistsWidget, DashboardShortcutsWidget, DashboardCustomizeDialog },
   setup() {
     const desktopDashboardConfig = useDashboardConfig('desktop');
     const mobileDashboardConfig = useDashboardConfig('mobile');
@@ -145,6 +167,8 @@ export default defineComponent({
       new Date().toLocaleDateString("es-ES", { weekday: "long", year: "numeric", month: "long", day: "numeric" })
     );
 
+    const customizeOpen = ref(false);
+
     // ── Scroll to top (solo móvil) ────────────────────────────
     const showScrollTop = ref(false);
     const onScroll = () => { showScrollTop.value = window.scrollY > 300; };
@@ -163,6 +187,7 @@ export default defineComponent({
       username, todayFormatted,
       summary, summaryLoading, summaryError, hasSession,
       showScrollTop, scrollToTop,
+      customizeOpen,
       dashboardSummaryQuery,
     };
   },

@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
+import { ref } from "vue";
+import { discCardDialogKey } from "@/composables/discCardDialog";
 
 const { getStatisticsSummary, getStatisticsRatedDiscs } = vi.hoisted(() => ({
   getStatisticsSummary: vi.fn(),
@@ -111,9 +113,9 @@ describe("Statistics view EST-FE-2/3/4", () => {
     await vi.waitFor(() => expect(view.text()).toContain("26"));
     expect(getStatisticsSummary).toHaveBeenCalledWith({ year: 2026, timeZone: "UTC" }, expect.any(AbortSignal));
 
-    await view.get(".ss-trigger").trigger("click");
-    await view.get("[role=listbox]").trigger("keydown", { key: "ArrowDown" });
-    await view.get('[role="option"][data-option-index="1"]').trigger("keydown", { key: "Enter" });
+    const yearSelect = view.get('select[aria-label="Año de las estadísticas"]');
+    expect(yearSelect.findAll("option").map((option) => option.text())).toEqual(["2026", "2025"]);
+    await yearSelect.setValue("2025");
     await vi.waitFor(() => expect(getStatisticsSummary).toHaveBeenCalledWith(
       { year: 2025, timeZone: "UTC" }, expect.any(AbortSignal),
     ));
@@ -122,13 +124,22 @@ describe("Statistics view EST-FE-2/3/4", () => {
 
     resolve2025(makeSummary({ year: 2025, timeZone: "UTC", activityCount: 25, scoredDiscs: 25 }));
     await vi.waitFor(() => expect(view.get('[aria-label="Resumen anual"]').text()).toContain("25"));
-    expect(view.get(".ss-trigger").attributes("aria-label")).toBe("Año de las estadísticas");
-    expect(view.find('[role="option"][data-option-index="2"]').exists()).toBe(false);
+    expect((yearSelect.element as HTMLSelectElement).value).toBe("2025");
 
-    await view.get(".ss-trigger").trigger("click");
-    await view.get('[role="option"][data-option-index="0"]').trigger("keydown", { key: "Enter" });
+    await yearSelect.setValue("2026");
     await vi.waitFor(() => expect(view.get('[aria-label="Resumen anual"]').text()).toContain("26"));
-    expect(view.get(".ss-trigger").text()).toContain("2026");
+    expect((yearSelect.element as HTMLSelectElement).value).toBe("2026");
+  });
+
+  it("always opens on the current year even if another year was chosen before", async () => {
+    getStatisticsSummary.mockImplementation(async ({ year, timeZone }) => makeSummary({ year, timeZone }));
+    useStatisticsFilters().setYear(2025);
+
+    const view = mountView();
+    await flushPromises();
+
+    expect((view.get('select[aria-label="Año de las estadísticas"]').element as HTMLSelectElement).value).toBe("2026");
+    expect(getStatisticsSummary).toHaveBeenCalledWith({ year: 2026, timeZone: "UTC" }, expect.any(AbortSignal));
   });
 
   it("distinguishes no activity from activity without any currently scored discs", async () => {
@@ -224,6 +235,35 @@ describe("Statistics view EST-FE-2/3/4", () => {
     document.body.querySelector("dialog")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await vi.waitFor(() => expect(document.body.querySelector("dialog")).toBeNull());
     expect(document.activeElement).toBe(openButton!.element);
+  });
+
+  it("shows the selected star genre with its color and opens the disc card from «Ver disco»", async () => {
+    getStatisticsSummary.mockResolvedValue(makeSummary());
+    getStatisticsRatedDiscs.mockResolvedValue([
+      { id: "album-b", name: "Album B", rate: 9, artist: { name: "Artist B" }, genre: { name: "Rock", color: "#334155" } },
+    ]);
+    const open = vi.fn();
+    wrapper = mount(Statistics, {
+      attachTo: document.body,
+      global: {
+        plugins: [[VueQueryPlugin, { queryClient }]],
+        provide: { [discCardDialogKey as symbol]: { isOpen: ref(false), open } },
+      },
+    });
+    await vi.waitFor(() => expect(wrapper!.text()).toContain("Actividad mensual"));
+    await wrapper.findAll("button").find((button) => button.text().includes("Abrir galaxia"))!.trigger("click");
+    await vi.waitFor(() => expect(wrapper!.findComponent({ name: "GenreGalaxyDesktop" }).exists()).toBe(true));
+    wrapper.findComponent({ name: "GenreGalaxyDesktop" }).vm.$emit("select", "album-b");
+    await flushPromises();
+
+    const genreTag = document.body.querySelector("[data-test=\"selected-disc-genre\"]") as HTMLElement;
+    expect(genreTag.textContent).toBe("Rock");
+    expect(genreTag.getAttribute("style")).toMatch(/#334155|rgb(51, 65, 85)/);
+
+    const openDisc = document.body.querySelector("[data-test=\"selected-disc-open\"]") as HTMLButtonElement;
+    expect(openDisc.getAttribute("aria-label")).toBe("Abrir tarjeta de Album B");
+    openDisc.click();
+    expect(open).toHaveBeenCalledWith("album-b");
   });
 
   it("cancels a pending galaxy request when the modal closes", async () => {
@@ -331,9 +371,7 @@ describe("Statistics view EST-FE-2/3/4", () => {
     const view = mountView();
     await vi.waitFor(() => expect(view.text()).toContain("Featured 2026"));
 
-    await view.get(".ss-trigger").trigger("click");
-    await view.get("[role=listbox]").trigger("keydown", { key: "ArrowDown" });
-    await view.get('[role="option"][data-option-index="1"]').trigger("keydown", { key: "Enter" });
+    await view.get('select[aria-label="Año de las estadísticas"]').setValue("2025");
     await vi.waitFor(() => expect(view.text()).toContain("Featured 2025"));
     expect(view.text()).toContain("Controversial 2025");
     expect(view.text()).not.toContain("Featured 2026");

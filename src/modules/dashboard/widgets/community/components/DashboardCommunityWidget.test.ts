@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { createPinia, setActivePinia } from "pinia";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
+import { createMemoryHistory, createRouter, type Router } from "vue-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { getCommunityDashboardRankings, getCommunityDashboardStats } = vi.hoisted(() => ({
@@ -32,6 +33,8 @@ const response = (year: number) => ({
   ],
 });
 
+let testRouter: Router;
+
 function mountWidget() {
   const pinia = createPinia();
   setActivePinia(pinia);
@@ -40,7 +43,7 @@ function mountWidget() {
   return mount(DashboardCommunityWidget, {
     attachTo: document.body,
     global: {
-      plugins: [pinia, [VueQueryPlugin, { queryClient }]],
+      plugins: [pinia, [VueQueryPlugin, { queryClient }], testRouter],
       stubs: { Teleport: true },
     },
   });
@@ -57,6 +60,13 @@ function communityModules(enabled: boolean) {
 
 describe("DashboardCommunityWidget", () => {
   beforeEach(() => {
+    testRouter = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: "/", component: { template: "<div />" } },
+        { path: "/profile/:userId", name: "PublicUserProfile", component: { template: "<div />" } },
+      ],
+    });
     getCommunityDashboardRankings.mockReset().mockImplementation(async (year: number) => response(year));
     getCommunityDashboardStats.mockReset().mockImplementation(async (year: number) => ({
       year,
@@ -80,6 +90,26 @@ describe("DashboardCommunityWidget", () => {
         { id: "300fa395-1dd0-444e-8972-0d3823fd0dae", name: "Hard rock", ratedDiscs: 92 },
       ],
     }));
+  });
+
+  it("groups the community links in three equal blocks with distinct, described links", () => {
+    const wrapper = mountWidget();
+    const groups = wrapper.get('[data-test="community-groups"]').findAll('[role="listitem"]');
+
+    expect(groups.map((group) => group.get("h4").text())).toEqual(["App", "Web", "Conciertos"]);
+    groups.forEach((group) => expect(group.findAll("a")).toHaveLength(2));
+    // El botón de la web ya no repite «Conciertos» (era confuso junto al bloque de conciertos).
+    expect(groups[1].findAll("a").map((link) => link.text())).toEqual(["Inicio", "Agenda"]);
+
+    const links = wrapper.get('[data-test="community-groups"]').findAll("a");
+    const labels = links.map((link) => link.attributes("aria-label"));
+    expect(new Set(labels).size).toBe(6);
+    links.forEach((link) => {
+      expect(link.attributes("target")).toBe("_blank");
+      expect(link.attributes("rel")).toContain("noopener");
+      expect(link.attributes("aria-label")).toContain("se abre en una pestaña nueva");
+    });
+    wrapper.unmount();
   });
 
   it("requests the selected year and renders the musical ranking in backend order", async () => {
@@ -129,6 +159,23 @@ describe("DashboardCommunityWidget", () => {
     await discsTab?.trigger("click");
     expect(discsTab?.attributes("aria-pressed")).toBe("true");
     expect(wrapper.text()).toContain("Riffer 2026");
+    wrapper.unmount();
+  });
+
+  it("opens the public profile when a top user is selected in either ranking", async () => {
+    const wrapper = mountWidget();
+    await vi.waitFor(() => expect(wrapper.text()).toContain("Riffer 2026"));
+
+    const ratesUser = wrapper.get('a[href="/profile/rates-2026-1"]');
+    expect(ratesUser.attributes("aria-label")).toBe("Ver perfil de Riffer 2026");
+    await ratesUser.trigger("click");
+    await vi.waitFor(() => expect(testRouter.currentRoute.value.name).toBe("PublicUserProfile"));
+    expect(testRouter.currentRoute.value.params.userId).toBe("rates-2026-1");
+
+    await wrapper.findAll("button").find((button) => button.text().includes("Portadas"))?.trigger("click");
+    const coverUser = wrapper.get('a[href="/profile/cover-2026-1"]');
+    await coverUser.trigger("click");
+    await vi.waitFor(() => expect(testRouter.currentRoute.value.params.userId).toBe("cover-2026-1"));
     wrapper.unmount();
   });
 
@@ -393,7 +440,7 @@ describe("DashboardCommunityWidget", () => {
           comunidad: () => h(DashboardCommunityWidget),
         });
       },
-    }), { global: { plugins: [pinia, [VueQueryPlugin, { queryClient }]] } });
+    }), { global: { plugins: [pinia, [VueQueryPlugin, { queryClient }], testRouter] } });
 
     await nextTick();
     expect(wrapper.findComponent(DashboardCommunityWidget).exists()).toBe(false);
@@ -413,7 +460,7 @@ describe("DashboardCommunityWidget", () => {
     expect(dashboardWidgetRegistry.find(({ id }) => id === "comunidad")).toMatchObject({
       id: "comunidad",
       size: "half",
-      order: 1,
+      order: 2,
     });
     wrapper.unmount();
   });

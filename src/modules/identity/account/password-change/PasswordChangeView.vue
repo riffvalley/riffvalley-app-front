@@ -1,7 +1,9 @@
 <template>
   <div v-if="ready" class="mx-auto max-w-6xl px-4 py-8 min-h-screen dark:bg-rv-darkBg">
-    <h1 class="text-2xl md:text-3xl font-bold mb-2 text-center text-rv-navy dark:text-white">
-      <i class="fa-solid fa-circle-user mr-3"></i>Perfil
+    <h1
+      class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rv-navy dark:text-white mb-2 text-center"
+    >
+      <i class="fa-solid fa-screwdriver-wrench mr-3" aria-hidden="true"></i>Ajustes
     </h1>
     <p class="text-center text-sm text-gray-500 dark:text-gray-400 mb-8">
       Personaliza tu avatar y ajusta tus preferencias.
@@ -136,7 +138,6 @@
           </p>
           <div class="text-center">
             <button
-              ref="dashboardOpenButton"
               type="button"
               @click="showDashboardModal = true"
               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold bg-rv-pink text-white hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] transition-all duration-200 border-0 outline-none focus:outline-none"
@@ -172,6 +173,8 @@
             </button>
           </div>
         </section>
+        <!-- Mis filtros de Discos -->
+        <SavedDiscFiltersProfileCard />
       </div>
       <!-- /columna izquierda -->
 
@@ -342,12 +345,14 @@
 
           <form @submit.prevent="changePassword" class="space-y-4">
             <div>
+              <label
+                for="password"
+                class="block font-medium mb-1 text-gray-700 dark:text-gray-300 text-sm"
+              >
+                Nueva contraseña
+              </label>
+              <!-- Solo la caja y el ojo: así el ojo se centra en la caja, no con el título -->
               <div class="relative">
-                <label
-                  for="password"
-                  class="block font-medium mb-1 text-gray-700 dark:text-gray-300 text-sm"
-                >
-                  Nueva contraseña
                   <input
                     v-model="password"
                     :type="showPassword ? 'text' : 'password'"
@@ -356,12 +361,11 @@
                     placeholder="Crea tu nueva contraseña"
                     required
                   />
-                </label>
                 <button
                   type="button"
                   @click="showPassword = !showPassword"
                   :aria-label="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-                  class="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 border-0 outline-none focus:outline-none ring-0 focus:ring-0 active:bg-transparent transition-colors"
+                  class="absolute right-1 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-md border-0 p-0 bg-transparent text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 active:bg-transparent transition-colors focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-rv-pink"
                 >
                   <i
                     :class="showPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"
@@ -426,12 +430,13 @@
             </div>
 
             <div>
+              <label
+                for="confirmPassword"
+                class="block font-medium mb-1 text-gray-700 dark:text-gray-300 text-sm"
+              >
+                Confirmar contraseña
+              </label>
               <div class="relative">
-                <label
-                  for="confirmPassword"
-                  class="block font-medium mb-1 text-gray-700 dark:text-gray-300 text-sm"
-                >
-                  Confirmar contraseña
                   <input
                     v-model="confirmPassword"
                     :type="showConfirmPassword ? 'text' : 'password'"
@@ -440,7 +445,6 @@
                     placeholder="Confirma tu nueva contraseña"
                     required
                   />
-                </label>
                 <button
                   type="button"
                   @click="showConfirmPassword = !showConfirmPassword"
@@ -449,7 +453,7 @@
                       ? 'Ocultar confirmación de contraseña'
                       : 'Mostrar confirmación de contraseña'
                   "
-                  class="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 border-0 outline-none focus:outline-none ring-0 focus:ring-0 active:bg-transparent transition-colors"
+                  class="absolute right-1 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-md border-0 p-0 bg-transparent text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 active:bg-transparent transition-colors focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-rv-pink"
                 >
                   <i
                     :class="showConfirmPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"
@@ -483,73 +487,24 @@
       <!-- /columna derecha -->
     </div>
 
-    <!-- Modal DashboardBuilder -->
-    <Teleport to="body">
-      <Transition name="modal">
-        <div
-          v-if="showDashboardModal"
-          class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
-        >
-          <!-- Backdrop -->
-          <div
-            role="presentation"
-            aria-hidden="true"
-            class="absolute inset-0 bg-black/50 backdrop-blur-sm"
-            @click="showDashboardModal = false"
-          ></div>
-
-          <!-- Panel -->
-          <div
-            ref="dashboardDialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="dashboard-dialog-title"
-            tabindex="-1"
-            class="relative z-10 w-full sm:max-w-5xl bg-white dark:bg-rv-darkCard rounded-2xl shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden"
-          >
-            <!-- Cabecera -->
-            <div
-              class="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-white/10 shrink-0"
-            >
-              <div class="flex items-center gap-2">
-                <i class="fa-solid fa-sliders text-rv-pink"></i>
-                <h2 id="dashboard-dialog-title" class="font-bold text-gray-900 dark:text-white">
-                  Personalizar dashboard
-                </h2>
-              </div>
-              <button
-                ref="dashboardCloseButton"
-                type="button"
-                @click="showDashboardModal = false"
-                class="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 bg-gray-100 dark:bg-white/10 hover:text-white hover:bg-rv-pink dark:hover:bg-rv-pink border-0 outline-none transition-colors duration-150"
-              >
-                <i class="fa-solid fa-xmark text-sm"></i>
-              </button>
-            </div>
-
-            <!-- Contenido scrollable -->
-            <div class="overflow-y-auto overflow-x-hidden flex-1 p-5">
-              <DashboardBuilder />
-            </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+    <!-- Modal «Personalizar dashboard» -->
+    <DashboardCustomizeDialog v-model:open="showDashboardModal" />
   </div>
 </template>
 
 <script>
-import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
+import { ref, computed, onMounted } from "vue";
 import SwalService from "@services/swal/SwalService";
 import { useUserStore } from "@stores/user/users";
 import { useAuthStore } from "@/modules/identity/auth";
 import { useDashboardPreferences } from "@/modules/identity/account/preferences/composables/useDashboardPreferences";
-import DashboardBuilder from "../preferences/components/DashboardBuilder.vue";
+import DashboardCustomizeDialog from "../preferences/components/DashboardCustomizeDialog.vue";
+import SavedDiscFiltersProfileCard from "@/modules/catalog/discs/presentation/components/saved-filters-manager/SavedDiscFiltersProfileCard.vue";
 import { hasMinimumRole } from "@/modules/identity/shared";
 
 export default {
   name: "ChangePassword",
-  components: { DashboardBuilder },
+  components: { DashboardCustomizeDialog, SavedDiscFiltersProfileCard },
   setup() {
     const userStore = useUserStore();
     const authStore = useAuthStore();
@@ -557,58 +512,11 @@ export default {
 
     const ready = ref(false);
     const showDashboardModal = ref(false);
-    const dashboardDialog = ref(null);
-    const dashboardOpenButton = ref(null);
-    const dashboardCloseButton = ref(null);
     const dashboardButtonsSaving = ref(false);
     const canConfigureDashboardButtons = computed(() =>
       hasMinimumRole(authStore.role, "riffvalley")
     );
 
-    watch(showDashboardModal, (val) => {
-      document.body.style.overflow = val ? "hidden" : "";
-      if (val) {
-        document.addEventListener("keydown", handleDashboardDialogKeydown);
-        document.addEventListener("focusin", keepFocusInDashboardDialog);
-        nextTick(() => dashboardCloseButton.value?.focus());
-      } else {
-        document.removeEventListener("keydown", handleDashboardDialogKeydown);
-        document.removeEventListener("focusin", keepFocusInDashboardDialog);
-        dashboardOpenButton.value?.focus();
-      }
-    });
-    onUnmounted(() => {
-      document.body.style.overflow = "";
-      document.removeEventListener("keydown", handleDashboardDialogKeydown);
-      document.removeEventListener("focusin", keepFocusInDashboardDialog);
-    });
-
-    function keepFocusInDashboardDialog(event) {
-      if (dashboardDialog.value && !dashboardDialog.value.contains(event.target)) {
-        dashboardCloseButton.value?.focus();
-      }
-    }
-
-    function handleDashboardDialogKeydown(event) {
-      if (event.key === "Escape") {
-        showDashboardModal.value = false;
-        return;
-      }
-      if (event.key !== "Tab" || !dashboardDialog.value) return;
-
-      const focusable = dashboardDialog.value.querySelectorAll(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      );
-      const first = focusable.item(0);
-      const last = focusable.item(focusable.length - 1);
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first?.focus();
-      }
-    }
     const password = ref("");
     const confirmPassword = ref("");
 
@@ -840,9 +748,6 @@ export default {
       spotifyMode,
       setSpotifyMode,
       showDashboardModal,
-      dashboardDialog,
-      dashboardOpenButton,
-      dashboardCloseButton,
       canConfigureDashboardButtons,
       dashboardButtonsSaving,
       toggleDashboardButtons,
@@ -852,28 +757,3 @@ export default {
   },
 };
 </script>
-
-<style scoped>
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.2s ease;
-}
-.modal-enter-active .relative,
-.modal-leave-active .relative {
-  transition:
-    transform 0.25s ease,
-    opacity 0.2s ease;
-}
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-}
-.modal-enter-from .relative {
-  transform: translateY(20px);
-  opacity: 0;
-}
-.modal-leave-to .relative {
-  transform: translateY(20px);
-  opacity: 0;
-}
-</style>

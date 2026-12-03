@@ -6,6 +6,7 @@ import { useAuthStore } from '@/modules/identity/auth';
 import { clearPrivateQueryCache, installQuery } from '@/app/queryClient';
 import { observePrivateQueryCache } from '@/app/privateQueryCache';
 import { configureApiAuth } from '@services/api/api';
+import { applyEnvironmentBranding } from '@/app/environmentBranding';
 import {
   subscribeToRemoteAuthLogin,
   subscribeToRemoteAuthPermissionsChanged,
@@ -35,7 +36,11 @@ library.add(faBookmark, faHeart, faPen, faTrash, faCloudArrowUp, faShareNodes, f
 
 import './index.css';      // Tailwind
 import './style.css';      // su CSS global
+import '@fontsource-variable/inter'; // Inter autoalojada (fuente principal de la app)
 import './assets/fonts.css'; // fuentes
+
+// En la beta: favicon negro y título «Riff Valley app Beta» en la pestaña del navegador.
+applyEnvironmentBranding(document, import.meta.env.VITE_APP_ENV);
 
 const app = createApp(App);
 const pinia = createPinia();

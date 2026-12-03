@@ -10,8 +10,9 @@
       </h2>
 
       <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-        <p class="text-sm md:text-base text-gray-600 dark:text-gray-300">
-        Los discos mejor valorados
+        <p class="inline-flex items-center gap-1 text-sm md:text-base text-gray-600 dark:text-gray-300">
+          Los discos mejor valorados
+          <TopDiscsRankingInfo />
         </p>
 
         <router-link
@@ -39,6 +40,9 @@
       :options-loading="optionsLoading"
       :options-error="optionsError"
       :options-empty="optionsEmpty"
+      :can-share="canShare"
+      :sharing="sharing"
+      @share="shareTop"
       @period-change="changePeriod"
       @year-change="changeYearValue"
       @range-change="changeRangeKey"
@@ -59,20 +63,30 @@
       </button>
     </Transition>
 
-    <p
+    <!-- Misma carga que el listado de Discos: disco girando y texto. -->
+    <div
       v-if="rankingLoading"
       role="status"
-      class="mb-4 text-center text-gray-600 dark:text-gray-300"
+      data-testid="ranking-loading"
+      class="mt-10 flex flex-col items-center justify-center gap-3"
     >
-      Cargando ranking…
-    </p>
+      <i class="fa-solid fa-compact-disc animate-spin text-3xl text-rv-pink" aria-hidden="true"></i>
+      <span class="text-sm font-medium text-rv-navy dark:text-white">Cargando discos...</span>
+    </div>
     <div
       v-else-if="rankingError"
       role="alert"
-      class="mb-4 text-center text-red-700 dark:text-red-300"
+      class="mx-auto mt-4 flex max-w-md flex-col items-center gap-3 rounded-xl border border-rv-pink/20 bg-gradient-to-r from-rv-pink/10 to-rv-purple/10 px-6 py-5 text-center text-sm text-rv-navy dark:border-white/10 dark:text-white"
     >
+      <i class="fa-solid fa-triangle-exclamation text-lg text-rv-pink" aria-hidden="true"></i>
       <span>No se pudo cargar el ranking.</span>
-      <button type="button" class="ml-2 underline" @click="retryRanking">Reintentar</button>
+      <button
+        type="button"
+        class="!rounded-full !border-0 !bg-rv-navy !px-4 !py-1.5 !text-sm !font-semibold !text-white !shadow-md transition-all hover:!bg-rv-pink focus-visible:!outline focus-visible:!outline-2 focus-visible:!outline-offset-2 focus-visible:!outline-rv-pink dark:!bg-rv-purple dark:hover:!bg-rv-pink"
+        @click="retryRanking"
+      >
+        Reintentar
+      </button>
     </div>
 
     <TopDiscsRanking v-else :discs="discs" @card-updated="handleCardUpdated" />
@@ -82,6 +96,7 @@
 <script lang="ts">
 import { defineComponent, ref, onMounted, onUnmounted, computed } from "vue";
 import { useQueryClient } from "@tanstack/vue-query";
+import Swal from "sweetalert2";
 import { useAuthStore } from "@/modules/identity/auth";
 import type {
   TopDiscsCardUpdateEvent,
@@ -90,6 +105,7 @@ import type {
 } from "@/modules/catalog/top-discs/types/topDiscs";
 import TopDiscsHeader from "@/modules/catalog/top-discs/presentation/components/TopDiscsHeader.vue";
 import TopDiscsRanking from "@/modules/catalog/top-discs/presentation/components/TopDiscsRanking.vue";
+import TopDiscsRankingInfo from "@/modules/catalog/top-discs/presentation/components/TopDiscsRankingInfo.vue";
 import { getAvailableYears } from "@helpers/dateConstants";
 import {
   topDiscsQueryKeyForSession,
@@ -100,10 +116,12 @@ import {
   type TopDiscsDateRange,
   type TopDiscsPeriod,
 } from "@/modules/catalog/top-discs/composables/useTopDiscsFilterCoordinator";
+import { copyTopDiscsShareImage } from "@/modules/catalog/top-discs/presentation/share/renderTopDiscsShareImage";
+import { topDiscsShareSubtitle } from "@/modules/catalog/top-discs/presentation/share/topDiscsShareSubtitle";
 
 export default defineComponent({
   name: "RankingsPage",
-  components: { TopDiscsHeader, TopDiscsRanking },
+  components: { TopDiscsHeader, TopDiscsRanking, TopDiscsRankingInfo },
   setup() {
     const queryClient = useQueryClient();
     const authStore = useAuthStore();
@@ -346,6 +364,46 @@ export default defineComponent({
     const setGenre = (genreId: string) => void filters.setGenre(genreId);
     const retryOptions = () => void filters.retryOptions();
     const retryRanking = () => rankingQuery.refetch();
+    // Compartir: copia una imagen con los discos que se ven ahora (el Top muestra 11).
+    const sharing = ref(false);
+    const canShare = computed(() => !rankingLoading.value && !rankingError.value && discs.value.length > 0);
+    const shareSubtitle = computed(() =>
+      topDiscsShareSubtitle({
+        period: selectedPeriod.value,
+        rangeLabel: selectedOption.value?.label ?? "",
+        year: selectedYear.value,
+        countryName: filters.countries.value.find((country) => country.id === selectedCountry.value)?.name,
+        genreName: filters.genres.value.find((genre) => genre.id === selectedGenre.value)?.name,
+      })
+    );
+    const shareTop = async () => {
+      if (!canShare.value || sharing.value) return;
+      sharing.value = true;
+      try {
+        await copyTopDiscsShareImage({ discs: discs.value, subtitle: shareSubtitle.value });
+        void Swal.fire({
+          icon: "success",
+          title: "¡Imagen copiada!",
+          text: "Pégala en cualquier chat",
+          timer: 2000,
+          showConfirmButton: false,
+          toast: true,
+          position: "top-end",
+        });
+      } catch (error) {
+        console.error("Error al copiar la imagen del Top:", error);
+        void Swal.fire({
+          icon: "error",
+          title: "No se pudo copiar",
+          timer: 2500,
+          showConfirmButton: false,
+          toast: true,
+          position: "top-end",
+        });
+      } finally {
+        sharing.value = false;
+      }
+    };
     const showScrollTop = ref(false);
     const scrollSentinel = ref<HTMLElement | null>(null);
     let sentinelObserver: IntersectionObserver | null = null;
@@ -404,6 +462,9 @@ export default defineComponent({
       showScrollTop,
       scrollToTop,
       scrollSentinel,
+      sharing,
+      canShare,
+      shareTop,
     };
   },
 });

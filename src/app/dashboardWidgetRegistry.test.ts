@@ -8,6 +8,7 @@ import {
 } from "./dashboardWidgetRegistry";
 
 const expectedOrder: DashboardWidgetId[] = [
+  "accesosDirectos",
   "novedades",
   "comunidad",
   "discoAleatorio",
@@ -22,11 +23,11 @@ const expectedOrder: DashboardWidgetId[] = [
 ];
 
 describe("dashboard widget registry", () => {
-  it("keeps the eleven persisted IDs and default order", () => {
+  it("keeps the twelve persisted IDs and default order", () => {
     const ids = dashboardWidgetRegistry.map(({ id }) => id);
 
     expect(ids).toEqual(expectedOrder);
-    expect(new Set(ids).size).toBe(11);
+    expect(new Set(ids).size).toBe(12);
     expect(Object.values(dashboardWidgetIds)).toEqual(expectedOrder);
     expect(dashboardWidgetRegistry.map(({ order }) => order)).toEqual(
       expectedOrder.map((_, order) => order),
@@ -36,6 +37,7 @@ describe("dashboard widget registry", () => {
 
   it("preserves current labels, sizes, icons, and enabled defaults", () => {
     expect(dashboardWidgetDefaults.map(({ label, size, enabled }) => ({ label, size, enabled }))).toEqual([
+      { label: "Accesos directos", size: "full", enabled: true },
       { label: "Novedades Riff Valley", size: "half", enabled: true },
       { label: "Comunidad / Top usuarios", size: "half", enabled: true },
       { label: "Disco aleatorio", size: "half", enabled: true },

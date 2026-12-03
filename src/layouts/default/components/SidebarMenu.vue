@@ -1,5 +1,5 @@
 <template>
-  <aside :class="[
+  <aside id="sidebar-menu" :class="[
     'w-72 bg-rv-navy text-white fixed left-0 top-0 z-30 transform transition-transform duration-300 h-screen flex flex-col border-r border-white/10 dark:border-r-2 dark:border-white/20',
     menuVisible ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
   ]">
@@ -8,7 +8,7 @@
     <div class="p-5 flex items-center gap-3 shrink-0 pl-6 bg-rv-navy">
       <img src="/LOGO-RIFF-VALLEY.svg" class="w-8 h-8 drop-shadow-sm" />
 
-      <div class="flex items-baseline gap-1 relative top-[1px]">
+      <div class="flex items-baseline gap-1 relative top-[1px] whitespace-nowrap">
         <span class="font-brand text-3xl tracking-wide opacity-90 drop-shadow-sm">
           RIFF VALLEY
         </span>
@@ -17,10 +17,11 @@
           app
         </span>
 
+        <!-- La etiqueta BETA va debajo, alineada a la derecha: al lado del nombre lo partía en dos líneas. -->
         <span
           v-if="isBetaEnvironment"
           data-testid="beta-environment-badge"
-          class="ml-1 inline-flex shrink-0 items-center rounded-full border border-rv-pink bg-white px-1.5 py-0.5 text-[10px] font-bold leading-none tracking-wider text-rv-navy"
+          class="absolute right-0 top-full inline-flex items-center rounded-full border border-rv-pink bg-white px-1 py-0.5 text-[8px] font-bold leading-none tracking-wider text-rv-navy"
         >
           BETA
         </span>
@@ -261,7 +262,7 @@
   <label class="col-start-2 justify-self-end flex shrink-0 items-center justify-end pr-2 gap-3 text-white/75 cursor-pointer">
     <!-- Sol -->
     <i
-      class="fa-regular fa-sun text-base transition-colors"
+      class="fa-regular fa-sun text-base transition-colors" aria-hidden="true"
       :class="!isDark ? 'text-rv-pink' : 'text-white/45'"
     ></i>
 
@@ -269,13 +270,14 @@
     <button
       type="button"
       role="switch"
+      aria-label="Modo oscuro"
       :aria-checked="isDark"
       @click="$emit('toggle-theme')"
-      class="relative w-11 h-6 rounded-full transition-all duration-300
+      class="relative w-11 h-6 p-0 rounded-full transition-all duration-300
         border border-white/20
         bg-white/15 hover:bg-white/25
         outline-none focus:outline-none focus-visible:outline-none
-        ring-0 focus:ring-0 focus-visible:ring-0"
+        ring-0 focus:ring-0 focus-visible:ring-2 focus-visible:ring-rv-pink focus-visible:ring-offset-2 focus-visible:ring-offset-rv-navy"
     >
       <span
         class="absolute top-1/2 left-0.5 -translate-y-1/2
@@ -287,7 +289,7 @@
 
     <!-- Luna -->
     <i
-      class="fa-solid fa-moon text-base transition-colors"
+      class="fa-solid fa-moon text-base transition-colors" aria-hidden="true"
       :class="isDark ? 'text-rv-pink' : 'text-white/45'"
     ></i>
   </label>

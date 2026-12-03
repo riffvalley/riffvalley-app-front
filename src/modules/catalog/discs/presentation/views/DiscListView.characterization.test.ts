@@ -4,6 +4,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { defineComponent, h } from "vue";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
+import { createMemoryHistory, createRouter, type Router } from "vue-router";
 
 const api = vi.hoisted(() => ({
   getDiscListPage: vi.fn(),
@@ -18,6 +19,12 @@ const savedFiltersApi = vi.hoisted(() => ({
 }));
 vi.mock("../../api/discList", () => api);
 vi.mock("../../api/savedDiscFilters", () => savedFiltersApi);
+vi.mock("@services/genres/genres", () => ({
+  getAllGenres: vi.fn(async () => [{ id: "genre-a", name: "Género A", color: "#ff0000" }]),
+}));
+vi.mock("@services/countries/countries", () => ({
+  getAllCountries: vi.fn(async () => [{ id: "country-a", name: "País A", isoCode: "AA" }]),
+}));
 
 import { useAuthStore } from "@/modules/identity/auth/stores/auth";
 import { DISC_LIST_PAGE_SIZE } from "../../application/useDiscListCoordinator";
@@ -166,7 +173,17 @@ function comment(entryId: string) {
   };
 }
 
-function mountList(useRealExplorationFilters = false) {
+function createDiscListRouter(): Router {
+  return createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: "/disc-list", name: "DiscList", component: { template: "<div />" } },
+      { path: "/rankings", name: "Rankings", component: { template: "<div />" } },
+    ],
+  });
+}
+
+function mountList(useRealExplorationFilters = false, router: Router = createDiscListRouter()) {
   const pinia = createPinia();
   setActivePinia(pinia);
   useAuthStore(pinia).$patch({
@@ -179,6 +196,7 @@ function mountList(useRealExplorationFilters = false) {
   return mount(DiscList, {
     global: {
       plugins: [
+        router,
         pinia,
         [
           VueQueryPlugin,
@@ -216,6 +234,11 @@ async function openCreateDiscFromEmptySuggestions(
   if (!addButton) throw new Error("Empty suggestions did not offer to add a disc");
   addButton.click();
   await settle();
+}
+
+async function chooseSavedFilter(wrapper: ReturnType<typeof mountList>, id: string) {
+  await wrapper.get("#saved-disc-filter").trigger("click");
+  await wrapper.get(`#saved-disc-filter-listbox [data-value="${id}"]`).trigger("click");
 }
 
 async function selectMode(wrapper: ReturnType<typeof mountList>, mode: string) {
@@ -276,6 +299,7 @@ beforeEach(() => {
 
 afterEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -317,7 +341,7 @@ describe("DiscList new backend integration", () => {
     expect(wrapper.get("#saved-disc-filter-label").classes()).toEqual(
       wrapper.get("#disc-list-search-label").classes()
     );
-    expect(wrapper.get("#saved-disc-filter").classes()).toContain("min-h-[50px]");
+    expect(wrapper.get("#saved-disc-filter").classes()).toContain("h-[50px]");
     expect(wrapper.findAll("button").some((button) => button.text() === "Aplicar")).toBe(false);
     expect(
       wrapper.findComponent({ name: "SavedDiscFilterSelector" }).find("section").exists()
@@ -361,6 +385,8 @@ describe("DiscList new backend integration", () => {
     const wrapper = mountList();
     await settle();
     expect(savedFiltersApi.getSavedDiscFilters).toHaveBeenCalledTimes(1);
+    // Sin filtros elegidos no hay nada que guardar: el botón no aparece.
+    expect(wrapper.findAll("button").some((button) => button.text() === "Guardar")).toBe(false);
     await wrapper.get('[data-testid="genre-filter"]').trigger("click");
     await settle();
     const saveButton = wrapper.findAll("button").find((button) => button.text() === "Guardar");
@@ -401,8 +427,113 @@ describe("DiscList new backend integration", () => {
     await settle();
     expect(wrapper.text()).toContain("Guardado");
     expect(wrapper.text()).not.toContain("Guardado como Metal ya guardado");
+    expect(wrapper.get("#saved-disc-filter").attributes("data-value")).toBe("saved-filter-existing");
+    expect(wrapper.text()).toContain("Metal ya guardado · aplicado");
     expect(wrapper.findAll("button").some((button) => button.text() === "Guardar")).toBe(false);
     wrapper.unmount();
+  });
+
+  it("labels the empty saved-filter option depending on whether genre or country filters are active", async () => {
+    savedFiltersApi.getSavedDiscFilters.mockResolvedValue([
+      {
+        id: "saved-filter-other",
+        name: "Otro",
+        filters: { genreIds: ["genre-x"], countryId: null, yearFrom: null, yearTo: null },
+        missingGenreIds: [],
+        countryMissing: false,
+        createdAt: "",
+        updatedAt: "",
+      },
+    ]);
+    const wrapper = mountList();
+    await settle();
+    const emptyOption = () => wrapper.get('#saved-disc-filter-listbox [data-value=""]').text();
+    expect(emptyOption()).toBe("Sin filtros activos");
+    await wrapper.get('[data-testid="genre-filter"]').trigger("click");
+    await settle();
+    expect(emptyOption()).toBe("Desactivar filtros");
+    wrapper.unmount();
+  });
+
+  it("opens the saved-filter manager next to «Mis filtros» and applies a filter from it", async () => {
+    savedFiltersApi.getSavedDiscFilters.mockResolvedValue([
+      {
+        id: "saved-filter-a",
+        name: "Metal",
+        filters: { genreIds: ["genre-a"], countryId: "country-a", yearFrom: null, yearTo: null },
+        missingGenreIds: [],
+        countryMissing: false,
+        createdAt: "",
+        updatedAt: "",
+      },
+    ]);
+    const wrapper = mountList();
+    await settle();
+    const manage = wrapper.get('[data-testid="saved-filters-manage-discs"]');
+    expect(manage.attributes("aria-label")).toBe("Gestionar mis filtros");
+    await manage.trigger("click");
+    await settle();
+
+    const dialog = () => document.querySelector<HTMLElement>('[data-testid="saved-filters-dialog"]');
+    expect(dialog()?.textContent).toContain("Gestionar mis filtros");
+    const apply = [...dialog()!.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Aplicar");
+    apply!.click();
+    await settle();
+
+    expect(dialog()).toBeNull();
+    expect(api.getDiscListPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ genreIds: ["genre-a"], countryId: "country-a", offset: 0 })
+    );
+    expect(wrapper.text()).toContain("Metal · aplicado");
+
+    // Al reabrir el gestor, el filtro aplicado ya no dice «Aplicar» sino «Activo».
+    await manage.trigger("click");
+    await settle();
+    const active = dialog()!.querySelector('[data-testid="saved-filter-active"]');
+    expect(active?.textContent?.trim()).toBe("Activo");
+    expect(active?.getAttribute("aria-label")).toBe("Filtro activo «Metal». Aplicar");
+    wrapper.unmount();
+  });
+
+  it("keeps the applied saved filter marked when coming back from a dashboard shortcut", async () => {
+    savedFiltersApi.getSavedDiscFilters.mockResolvedValue([
+      {
+        id: "saved-filter-a",
+        name: "Metal",
+        filters: { genreIds: ["genre-a"], countryId: "country-a", yearFrom: null, yearTo: null },
+        missingGenreIds: [],
+        countryMissing: false,
+        createdAt: "",
+        updatedAt: "",
+      },
+    ]);
+    const first = mountList();
+    await settle();
+    await first.get('[data-testid="saved-filters-manage-discs"]').trigger("click");
+    await settle();
+    [...document.querySelectorAll<HTMLButtonElement>('[data-testid="saved-filters-dialog"] button')]
+      .find((button) => button.textContent?.trim() === "Aplicar")!
+      .click();
+    await settle();
+    first.unmount();
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 10, 26, 12));
+    const router = createDiscListRouter();
+    await router.push({ name: "DiscList", query: { periodo: "semana" } });
+    const second = mountList(false, router);
+    await settle();
+
+    expect(second.findComponent(FiltersStub).props("selectedWeek")).toEqual([
+      "2026-11-20T00:00:00.000Z",
+      "2026-11-26T23:59:59.999Z",
+    ]);
+    expect(second.text()).toContain("Metal · aplicado");
+    expect(second.text()).toContain("Guardado");
+    expect(second.text()).not.toContain("Sin guardar");
+    expect(second.text()).not.toContain("Actualizar");
+    second.unmount();
+    vi.useRealTimers();
   });
 
   it("applies saved criteria without clearing search, mode or ordering", async () => {
@@ -426,7 +557,7 @@ describe("DiscList new backend integration", () => {
     await settle();
     await wrapper.get("#disc-list-search-input").setValue("MØL");
     await selectMode(wrapper, "favorites");
-    await wrapper.get("#saved-disc-filter").setValue("saved-filter-a");
+    await chooseSavedFilter(wrapper, "saved-filter-a");
     await settle();
     expect(api.getDiscListPage).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -440,7 +571,7 @@ describe("DiscList new backend integration", () => {
     );
     expect(wrapper.text()).toContain("Años 2025–2026 · aplicado");
 
-    await wrapper.get("#saved-disc-filter").setValue("");
+    await chooseSavedFilter(wrapper, "");
     await settle();
     expect(api.getDiscListPage).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -453,11 +584,20 @@ describe("DiscList new backend integration", () => {
       })
     );
     expect(wrapper.get("#disc-list-search-input").element).toHaveProperty("value", "MØL");
-    expect(wrapper.text()).toContain("Sin guardar");
+    // Sin criterios que guardar no aparece ni el botón ni el estado.
+    expect(wrapper.find(".saved-criteria-status").exists()).toBe(false);
+    expect(wrapper.findAll("button").some((button) => button.text() === "Guardar")).toBe(false);
+
+    // Con un filtro sin guardar, «Sin guardar» solo lo oyen los lectores de pantalla.
+    await wrapper.get('[data-testid="genre-filter"]').trigger("click");
+    await settle();
+    const status = wrapper.get(".saved-criteria-status");
+    expect(status.text()).toBe("Sin guardar");
+    expect(status.classes()).toContain("sr-only");
     wrapper.unmount();
   });
 
-  it("renames and deletes the selected saved filter after confirmation", async () => {
+  it("leaves renaming and deleting to the manager dialog", async () => {
     savedFiltersApi.getSavedDiscFilters.mockResolvedValue([
       {
         id: "saved-filter-a",
@@ -471,42 +611,11 @@ describe("DiscList new backend integration", () => {
     ]);
     const wrapper = mountList();
     await settle();
-    await wrapper.get("#saved-disc-filter").setValue("saved-filter-a");
-    await wrapper
-      .findAll("button")
-      .find((button) => button.text() === "Renombrar")!
-      .trigger("click");
-    await wrapper.get("#saved-filter-name").setValue("Death Metal");
-    savedFiltersApi.getSavedDiscFilters.mockResolvedValue([
-      {
-        id: "saved-filter-a",
-        name: "Death Metal",
-        filters: { genreIds: ["genre-a"], countryId: null, yearFrom: null, yearTo: null },
-        missingGenreIds: [],
-        countryMissing: false,
-        createdAt: "",
-        updatedAt: "",
-      },
-    ]);
-    await wrapper.findAll("form").at(1)!.trigger("submit");
-    await settle();
-    expect(savedFiltersApi.updateSavedDiscFilter).toHaveBeenCalledWith("saved-filter-a", {
-      name: "Death Metal",
-    });
-    expect(wrapper.text()).toContain("Filtro renombrado a «Death Metal».");
-
-    await wrapper
-      .findAll("button")
-      .find((button) => button.text() === "Eliminar")!
-      .trigger("click");
-    await settle();
-    expect(wrapper.get('[role="dialog"]').text()).toContain("¿Eliminar el filtro «Death Metal»?");
-    await wrapper
-      .findAll("button")
-      .find((button) => button.text() === "Eliminar filtro")!
-      .trigger("click");
-    await settle();
-    expect(savedFiltersApi.deleteSavedDiscFilter).toHaveBeenCalledWith("saved-filter-a");
+    await chooseSavedFilter(wrapper, "saved-filter-a");
+    const labels = wrapper.findAll("button").map((button) => button.text());
+    expect(labels).not.toContain("Renombrar");
+    expect(labels).not.toContain("Eliminar");
+    expect(wrapper.text()).not.toContain("de 20 filtros");
     wrapper.unmount();
   });
 
@@ -524,7 +633,7 @@ describe("DiscList new backend integration", () => {
     ]);
     const wrapper = mountList();
     await settle();
-    await wrapper.get("#saved-disc-filter").setValue("saved-filter-a");
+    await chooseSavedFilter(wrapper, "saved-filter-a");
     await settle();
     await wrapper.get('[data-testid="genre-filter"]').trigger("click");
     await settle();
@@ -568,7 +677,7 @@ describe("DiscList new backend integration", () => {
     ]);
     const wrapper = mountList();
     await settle();
-    await wrapper.get("#saved-disc-filter").setValue("saved-filter-stale");
+    await chooseSavedFilter(wrapper, "saved-filter-stale");
     await settle();
     expect(wrapper.get('[role="alert"]').text()).toContain(
       "género(s) que ya no existen y un país que ya no existe"
@@ -771,7 +880,7 @@ describe("DiscList new backend integration", () => {
     const optionCallsBefore = api.getDiscListOptions.mock.calls.length;
     const clearButton = wrapper
       .findAll("button")
-      .find((button) => button.text() === "Limpiar exploración");
+      .find((button) => button.text() === "Limpiar");
     expect(clearButton).toBeDefined();
     await clearButton?.trigger("click");
     await settle();
@@ -827,6 +936,86 @@ describe("DiscList new backend integration", () => {
       wrapper.unmount();
     }
   );
+
+  it("restores the active filters when the user leaves Discos and comes back", async () => {
+    const first = mountList();
+    await settle();
+    const week = ["2025-01-01T00:00:00.000Z", "2025-12-31T23:59:59.999Z"];
+    const filters = first.findComponent(FiltersStub);
+    filters.vm.$emit("update:country", "country-a");
+    filters.vm.$emit("update:week", week);
+    await first.get('[data-testid="genre-filter"]').trigger("click");
+    await settle();
+    first.unmount();
+
+    const second = mountList();
+    await settle();
+    const restored = second.findComponent(FiltersStub);
+    expect(restored.props("selectedWeek")).toEqual(week);
+    expect(restored.props("selectedCountry")).toBe("country-a");
+    expect(api.getDiscListPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ countryId: "country-a", genreIds: ["genre-a", "genre-b"], offset: 0 })
+    );
+    second.unmount();
+  });
+
+  it("preloads the current release week from the dashboard shortcut and cleans the URL", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 10, 26, 12));
+    const router = createDiscListRouter();
+    await router.push({ name: "DiscList", query: { periodo: "semana" } });
+
+    const wrapper = mountList(false, router);
+    await settle();
+
+    const week = ["2026-11-20T00:00:00.000Z", "2026-11-26T23:59:59.999Z"];
+    expect(wrapper.findComponent(FiltersStub).props("selectedWeek")).toEqual(week);
+    expect(api.getDiscListOptions).toHaveBeenLastCalledWith(expect.objectContaining({ dateRange: week }));
+    expect(router.currentRoute.value.query).toEqual({});
+    wrapper.unmount();
+    vi.useRealTimers();
+  });
+
+  it("opens only today's releases from the Dashboard shortcut, of every genre and country", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 10, 26, 12));
+    const remembered = { week: null, genreIds: ["genre-a"], countryId: "country-a", noRatesOnly: false };
+    sessionStorage.setItem("rv_disc_list_filters:user-a", JSON.stringify(remembered));
+    const router = createDiscListRouter();
+    await router.push({ name: "DiscList", query: { periodo: "hoy" } });
+
+    const wrapper = mountList(false, router);
+    await settle();
+
+    expect(wrapper.findComponent(FiltersStub).props("selectedWeek")).toEqual([
+      "2026-11-26T00:00:00.000Z",
+      "2026-11-26T23:59:59.999Z",
+    ]);
+    expect(api.getDiscListPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ genreIds: [], countryId: "" }),
+    );
+    // «Mis novedades de la semana/del mes» siguen teniendo tus filtros guardados.
+    expect(JSON.parse(sessionStorage.getItem("rv_disc_list_filters:user-a")!)).toEqual(remembered);
+    expect(router.currentRoute.value.query).toEqual({});
+    wrapper.unmount();
+    vi.useRealTimers();
+    sessionStorage.clear();
+  });
+
+  it("opens the whole pending list from the Dashboard shortcut, without a date filter", async () => {
+    const router = createDiscListRouter();
+    await router.push({ name: "DiscList", query: { periodo: "hoy", vista: "pendientes" } });
+
+    const wrapper = mountList(false, router);
+    await settle();
+
+    expect(wrapper.findComponent(FiltersStub).props("selectedWeek")).toBeNull();
+    expect(api.getDiscListPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ mode: "pendientes", dateRange: null }),
+    );
+    expect(router.currentRoute.value.query).toEqual({});
+    wrapper.unmount();
+  });
 
   it("loads dynamic options and sends changed country, period, search, and multi-genre criteria", async () => {
     const wrapper = mountList();

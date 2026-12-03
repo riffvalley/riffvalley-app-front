@@ -3,6 +3,7 @@ import type {
   CompleteFeedbackDto,
   CreateFeedbackDto,
   FeedbackEntry,
+  FeedbackListResponse,
   FeedbackListParams,
   MyFeedbackResponse,
   RejectFeedbackDto,
@@ -14,13 +15,19 @@ export async function createFeedback(dto: CreateFeedbackDto): Promise<FeedbackEn
   return data;
 }
 
-export async function getFeedback(params: FeedbackListParams = {}, signal?: AbortSignal): Promise<FeedbackEntry[]> {
-  const { data } = await api.get<FeedbackEntry[]>("/suggestions", { params, signal });
+export async function getFeedback(
+  params: FeedbackListParams = {},
+  signal?: AbortSignal
+): Promise<FeedbackListResponse> {
+  const { data } = await api.get<FeedbackListResponse>("/suggestions", { params, signal });
   return data;
 }
 
-export async function getMyFeedback(signal?: AbortSignal): Promise<MyFeedbackResponse> {
-  const { data } = await api.get<MyFeedbackResponse>("/suggestions/my", { signal });
+export async function getMyFeedback(
+  params: FeedbackListParams = {},
+  signal?: AbortSignal
+): Promise<MyFeedbackResponse> {
+  const { data } = await api.get<MyFeedbackResponse>("/suggestions/my", { params, signal });
   return data;
 }
 
@@ -39,7 +46,10 @@ export async function rejectFeedback(id: string, dto: RejectFeedbackDto): Promis
   return data;
 }
 
-export async function completeFeedback(id: string, dto: CompleteFeedbackDto): Promise<FeedbackEntry> {
+export async function completeFeedback(
+  id: string,
+  dto: CompleteFeedbackDto
+): Promise<FeedbackEntry> {
   const { data } = await api.patch<FeedbackEntry>(`/suggestions/${id}/done`, dto);
   return data;
 }

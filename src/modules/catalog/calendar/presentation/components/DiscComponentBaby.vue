@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col rounded-2xl shadow-sm border overflow-hidden transition-all duration-200 h-full"
-       :class="hasColor ? 'border-white/20 text-white' : 'bg-white dark:bg-rv-darkCard text-rv-navy dark:text-white border-gray-100 dark:border-white/10'"
+       :class="hasColor ? 'border-white/20 text-white' : 'bg-white dark:bg-rv-darkSurface text-rv-navy dark:text-white border-gray-100 dark:border-white/10'"
        :style="hasColor ? { backgroundColor: genreColor } : {}">
 
     <!-- Zona principal -->
@@ -53,6 +53,8 @@
         <span v-else-if="!disc.link">
           <SpotifyArtistButton :artistName="disc.artist.name" />
         </span>
+        <!-- Ya ha salido: votar o editar tu nota, como en el modal de Artistas -->
+        <CalendarVoteButton :disc="disc" :tinted="hasColor" class="ml-auto" />
       </div>
     </div>
 
@@ -69,12 +71,12 @@
         </span>
         <span v-if="disc.ep"
               class="px-2 py-0.5 rounded-full text-[10px] font-medium leading-tight"
-              :class="hasColor ? 'bg-white/20 text-white' : 'bg-rv-purple text-white'">
+              :class="hasColor ? 'bg-white/20 text-white' : 'bg-rv-purple text-white dark:bg-gray-200 dark:text-rv-navy'">
           EP
         </span>
         <span v-if="disc.debut"
               class="px-2 py-0.5 rounded-full text-[10px] font-medium leading-tight"
-              :class="hasColor ? 'bg-white/20 text-white' : 'bg-rv-purple text-white'">
+              :class="hasColor ? 'bg-white/20 text-white' : 'bg-rv-purple text-white dark:bg-gray-200 dark:text-rv-navy'">
           Debut
         </span>
 
@@ -127,10 +129,11 @@ import SpotifyArtistButton from "@components/SpotifyArtistButton.vue";
 import { postPendingService, deletePendingService } from "@services/pendings/pendings";
 import DiscDetail from "@components/DiscDetail.vue";
 import ArtistDetail from "@components/ArtistDetail.vue";
+import CalendarVoteButton from "./CalendarVoteButton.vue";
 
 export default defineComponent({
   name: "DiscBaby",
-  components: { SpotifyArtistButton, DiscDetail, ArtistDetail },
+  components: { SpotifyArtistButton, DiscDetail, ArtistDetail, CalendarVoteButton },
   props: {
     disc: {
       type: Object as PropType<{
@@ -145,6 +148,7 @@ export default defineComponent({
         debut: boolean;
         releaseDate: Date;
         pendingId: string | null;
+        userRate?: unknown;
       }>,
       required: true,
     },

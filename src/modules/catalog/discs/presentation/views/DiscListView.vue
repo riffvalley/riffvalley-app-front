@@ -2,12 +2,23 @@
   <div :class="{ 'menu-open': menuVisible }" class="max-w-[100rem] mx-auto mt-10 px-4">
     <!-- Sentinel: cuando sale del viewport → mostrar botón scroll-top -->
     <div ref="scrollSentinel" class="h-px w-full"></div>
-    <h1 class="text-2xl md:text-3xl font-bold mb-2 text-center text-rv-navy dark:text-white">
+    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rv-navy dark:text-white mb-2 text-center">
       <i class="fa-solid fa-compact-disc mr-3"></i>Discos
     </h1>
-    <p class="text-center text-sm text-gray-500 dark:text-gray-400 mb-8">
-      Vota, guarda y descubre lanzamientos desde 2025 en adelante.
-    </p>
+    <!-- Igual que en Top Discos, pero al revés: un acceso directo al ranking. -->
+    <div class="mb-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+      <p class="text-center text-sm text-gray-500 dark:text-gray-400">
+        Vota, guarda y descubre lanzamientos desde 2025 en adelante.
+      </p>
+      <router-link
+        :to="{ name: 'Rankings' }"
+        data-testid="disc-list-top-discs-link"
+        class="group inline-flex items-center gap-2 px-4 py-1.5 rounded-full shadow-md text-sm font-medium transition-all duration-200 bg-gray-200 dark:bg-rv-darkSurface text-rv-navy dark:text-white hover:bg-rv-navy hover:text-white dark:hover:bg-rv-purple hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.97] active:translate-y-0 border-0 outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-rv-pink"
+      >
+        <i class="fa-solid fa-arrow-up rotate-45 transition-colors duration-200 group-hover:text-white" aria-hidden="true"></i>
+        <span>Ver el Top Discos</span>
+      </router-link>
+    </div>
     <p
       v-if="createdDiscNotice"
       class="mb-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900 dark:border-green-800/50 dark:bg-green-900/20 dark:text-green-100"
@@ -16,7 +27,7 @@
       {{ createdDiscNotice }}
     </p>
 
-    <div class="mb-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div class="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
       <form class="disc-list-search min-w-0 w-full" role="search" @submit.prevent>
         <DiscListAutocomplete
           :model-value="searchQuery"
@@ -34,26 +45,23 @@
         :filters="savedFilters"
         :selected-id="selectedSavedFilterId"
         :applied-id="appliedSavedFilterId"
+        :empty-label="savedFilterEmptyLabel"
         :disabled="savedFiltersLoading || savedFiltersError || savedFilters.length === 0 || savedFilterPending"
         @update:selected-id="selectedSavedFilterId = $event"
         @apply="applySelectedSavedFilter"
+        @manage="savedFiltersManagerOpen = true"
       />
     </div>
 
-    <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm" aria-live="polite">
+    <!-- Sin aviso, este hueco no suma margen (empty:mb-0) pero sigue anunciando cambios. -->
+    <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm empty:mb-0" aria-live="polite">
       <p v-if="savedFiltersLoading" class="text-gray-600 dark:text-gray-300" role="status">Cargando filtros guardados…</p>
       <p v-else-if="savedFiltersError" class="text-red-700 dark:text-red-300" role="alert">
         No se pudieron cargar tus filtros guardados.
         <button type="button" class="font-semibold underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-rv-pink" @click="retrySavedFilters">Reintentar</button>
       </p>
       <p v-else-if="savedFilters.length === 0" class="text-gray-600 dark:text-gray-300">Aún no tienes filtros guardados.</p>
-      <template v-if="selectedSavedFilter">
-        <span class="text-gray-600 dark:text-gray-300">{{ savedFilters.length }} de 20 filtros</span>
-        <span v-if="savedFilters.length >= 20" class="text-amber-800 dark:text-amber-200">Has alcanzado el límite de 20.</span>
-        <button type="button" class="font-medium text-rv-navy underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-rv-pink dark:text-white" :disabled="savedFilterPending" @click="beginRenameSavedFilter">Renombrar</button>
-        <button type="button" class="font-medium text-red-700 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-rv-pink dark:text-red-300" :disabled="savedFilterPending" @click="deleteSelectedSavedFilter">Eliminar</button>
-      </template>
-      <span v-else-if="savedFilters.length >= 20" class="text-amber-800 dark:text-amber-200">Has alcanzado el límite de 20 filtros.</span>
+      <p v-else-if="savedFilters.length >= 20" class="text-amber-800 dark:text-amber-200">Has alcanzado el límite de 20 filtros.</p>
     </div>
 
     <p v-if="savedFilterNotice" class="mb-4 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-900 dark:border-green-800/50 dark:bg-green-900/20 dark:text-green-100" role="status">
@@ -69,6 +77,7 @@
     <DiscListExplorationFilters
       class="mb-6 w-full"
       :selectedWeek="selectedWeek"
+      :skipDefaultYear="skipDefaultYear"
       :selectedCountry="selectedCountry"
       :selectedGenres="selectedGenres"
       :noRatesOnly="noRatesOnly"
@@ -85,8 +94,17 @@
       @update:search="setSearchQuery"
       @retry-options="retryOptions"
     >
-      <template #savedActions>
-        <span class="text-sm text-gray-700 dark:text-gray-200" role="status">{{ savedCriteriaStatus }}</span>
+      <!-- Guardar o Actualizar solo aparecen cuando hay algún filtro que guardar. -->
+      <template v-if="showSavedActions" #savedActions>
+        <!-- Solo se ve «✓ Guardado»; «Sin guardar» ya lo dice el botón, así que
+             queda únicamente para lectores de pantalla. -->
+        <span
+          class="saved-criteria-status text-sm text-gray-700 dark:text-gray-200"
+          :class="{ 'sr-only': !matchingSavedFilter }"
+          role="status"
+        >
+          <i v-if="matchingSavedFilter" class="fa-solid fa-check mr-1" aria-hidden="true" />{{ savedCriteriaStatus }}
+        </span>
         <template v-if="modifiedAppliedFilter">
           <button type="button" class="min-h-9 rounded-lg bg-rv-navy px-3 text-sm font-semibold text-white hover:bg-rv-navy/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rv-purple disabled:opacity-50 dark:bg-gray-200 dark:text-rv-navy" :disabled="savedFilterPending" @click="updateAppliedFilter">Actualizar</button>
           <button v-if="!matchingSavedFilter" type="button" class="min-h-9 rounded-lg border border-gray-300 px-3 text-sm font-semibold text-rv-navy hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rv-purple disabled:opacity-50 dark:border-white/20 dark:text-white dark:hover:bg-rv-darkSurface" :disabled="savedFilterPending || currentCriteriaEmpty || savedFilters.length >= 20" @click="openSaveFilterModal">Guardar como nuevo</button>
@@ -269,7 +287,21 @@
             “{{ comment.comment }}”
           </p>
 
-          <p class="mt-2 text-xs text-gray-400">Comentado el {{ formatDate(comment.createdAt) }}</p>
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-gray-500 dark:text-gray-400">Comentado el {{ formatDate(comment.createdAt) }}</p>
+            <!-- La misma ficha votable que «Ver disco» en Actividad -->
+            <button
+              v-if="discCardDialog && comment.disc?.id"
+              type="button"
+              class="inline-flex shrink-0 items-center rounded-full bg-rv-navy px-3 py-1.5 text-xs font-semibold text-white shadow-md transition-colors hover:bg-rv-navy/85 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-purple dark:bg-gray-200 dark:text-rv-navy dark:hover:bg-gray-300 dark:focus-visible:outline-rv-pink"
+              :aria-label="`Abrir tarjeta de ${comment.disc.name}`"
+              aria-haspopup="dialog"
+              data-test="comment-open-disc"
+              @click="openCommentDisc(comment.disc.id)"
+            >
+              Ver disco
+            </button>
+          </div>
         </div>
       </div>
 
@@ -279,6 +311,18 @@
       >
         Todavía no has escrito comentarios.
       </p>
+    </div>
+
+    <!-- Filtro en «hoy» sin lanzamientos -->
+    <div
+      v-else-if="showNothingToday"
+      class="mx-auto mt-8 flex max-w-md flex-col items-center gap-2 rounded-2xl border border-gray-200 bg-white px-6 py-8 text-center shadow-sm dark:border-white/10 dark:bg-rv-darkSurface"
+      role="status"
+      data-test="nothing-today"
+    >
+      <i class="fa-solid fa-calendar-xmark text-2xl text-rv-pink" aria-hidden="true"></i>
+      <p class="font-semibold text-rv-navy dark:text-white">Hoy no ha salido nada nuevo</p>
+      <p class="text-sm text-gray-600 dark:text-gray-300">Cambia la semana o el periodo para ver otros lanzamientos.</p>
     </div>
 
     <!-- Contenedor de cuadrícula para las tarjetas -->
@@ -293,6 +337,7 @@
         :name="disc.name"
         :releaseDate="disc.releaseDate"
         :artistName="disc.artist?.name || 'Desconocido'"
+        :artistId="disc.artist?.id"
         :genreName="disc.genre?.name"
         :genreColor="disc.genre?.color"
         :link="disc.link"
@@ -333,10 +378,16 @@
 
   <CreateDiscModal v-if="showCreateDisc" @close="onCreateDiscModalClose" />
   <RequestDiscModal v-if="showRequestDisc" @close="showRequestDisc = false" />
+  <SavedDiscFiltersManagerDialog
+    v-model:open="savedFiltersManagerOpen"
+    apply-label="Aplicar"
+    :applied-id="appliedSavedFilterId"
+    @apply="applySelectedSavedFilter($event.id)"
+  />
   <SavedDiscFilterModal
     v-if="savedFilterModalMode"
-    :mode="savedFilterModalMode"
-    :initial-name="savedFilterModalMode === 'rename' ? selectedSavedFilter?.name ?? '' : ''"
+    mode="save"
+    initial-name=""
     :criteria="currentSavedCriteria"
     :genres="options.genres"
     :countries="options.countries"
@@ -350,7 +401,6 @@
     :title="savedFilterConfirmTitle"
     :message="savedFilterConfirmMessage"
     :confirm-label="savedFilterConfirmLabel"
-    :dangerous="savedFilterConfirmAction === 'delete'"
     :pending="savedFilterPending"
     @close="closeSavedFilterConfirmation"
     @confirm="confirmSavedFilterAction"
@@ -370,8 +420,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, inject, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { discCardDialogKey } from "@/composables/discCardDialog";
 import { useQueryClient } from "@tanstack/vue-query";
+import { useRoute, useRouter } from "vue-router";
 import DiscCard from "@components/DiscCardComponent.vue";
 import CreateDiscModal from "../components/CreateDiscModal.vue";
 import RequestDiscModal from "../components/RequestDiscModal.vue";
@@ -379,14 +431,25 @@ import SimpleSelect from "@components/SimpleSelect.vue";
 import DiscListExplorationFilters from "../components/DiscListExplorationFilters.vue";
 import DiscListAutocomplete from "../components/DiscListAutocomplete.vue";
 import SavedDiscFilterSelector from "../components/SavedDiscFilterSelector.vue";
+import SavedDiscFiltersManagerDialog from "../components/saved-filters-manager/SavedDiscFiltersManagerDialog.vue";
 import SavedDiscFilterModal from "../components/SavedDiscFilterModal.vue";
 import SavedDiscFilterConfirmModal from "../components/SavedDiscFilterConfirmModal.vue";
 import { useDiscListCoordinator } from "../../application/useDiscListCoordinator";
+import {
+  readDiscListAppliedSavedFilterId,
+  useDiscListSessionFilters,
+  writeDiscListAppliedSavedFilterId,
+} from "../../application/discListSessionFilters";
 import { discListSuggestionsQueryKey } from "../../application/useDiscListSuggestions";
 import { useSavedDiscFilters } from "../../application/useSavedDiscFilters";
-import { getDiscListDateSelection } from "../../application/discListDateFilters";
+import {
+  getDiscListDateSelection,
+  getDiscListDayRange,
+  getDiscListQuickPeriodRange,
+  isDiscListQuickPeriod,
+} from "../../application/discListDateFilters";
 import { areSavedDiscFilterCriteriaEqual, isEmptySavedDiscFilterCriteria } from "../../application/savedDiscFilterCriteria";
-import type { SavedDiscFilterCriteria } from "../../types/savedDiscFilter";
+import type { SavedDiscFilter, SavedDiscFilterCriteria } from "../../types/savedDiscFilter";
 import type { DiscListMode } from "../../types/discList";
 import { useAuthStore } from "@/modules/identity/auth";
 import { hasMinimumRole } from "@/modules/identity/shared";
@@ -427,7 +490,70 @@ const {
   refresh,
   updateDisc,
   removeDisc,
-} = useDiscListCoordinator();
+} = useDiscListCoordinator({
+  // Un filtro guardado aplicado se mantiene completo aunque la semana o el mes
+  // no tengan discos de alguno de sus géneros: solo lo cambia el usuario.
+  keepSelections: () => Boolean(appliedSavedFilterId.value),
+});
+
+// «Ver disco» en Mis comentarios: abre la ficha votable; si se cambió algo
+// (por ejemplo, editaste o borraste el comentario), se recarga la lista.
+const discCardDialog = inject(discCardDialogKey, null);
+function openCommentDisc(discId: string): void {
+  discCardDialog?.open(discId, {
+    onClose: (changed) => {
+      if (changed) refresh();
+    },
+  });
+}
+
+// Accesos directos desde el Dashboard:
+// - /disc-list?periodo=semana|mes («Mis novedades»): fechas de ahora + tus filtros guardados.
+// - /disc-list?periodo=hoy («Novedades de hoy») y ?vista=pendientes («Mis
+//   pendientes»): enseñan todo, sin géneros ni país, pero sin borrar lo guardado.
+// Se aplican antes de montar los filtros para que no los pise el año por
+// defecto, y luego se limpia la URL para que el usuario siga libremente.
+const route = useRoute();
+const router = useRouter();
+const quickPeriod = route.query.periodo;
+const quickView = route.query.vista;
+const unfilteredVisit =
+  quickView === "pendientes"
+    ? { week: null }
+    : quickPeriod === "hoy"
+      ? { week: getDiscListQuickPeriodRange("hoy") }
+      : undefined;
+
+// Recupera los filtros que el usuario dejó puestos al salir de Discos.
+const restoredSessionFilters = useDiscListSessionFilters({
+  userId: computed(() => useAuthStore().userId),
+  selectedWeek,
+  selectedGenres,
+  selectedCountry,
+  noRatesOnly,
+  setSelectedWeek,
+  setGenres,
+  setCountry,
+  setNoRatesOnly,
+  unfilteredVisit,
+});
+
+if (!unfilteredVisit && isDiscListQuickPeriod(quickPeriod)) {
+  setSelectedWeek(getDiscListQuickPeriodRange(quickPeriod));
+}
+if (quickView === "pendientes") setMode("pendientes");
+const skipDefaultYear = restoredSessionFilters || Boolean(unfilteredVisit);
+if (quickPeriod !== undefined || quickView !== undefined) {
+  const { periodo: _periodo, vista: _vista, ...restQuery } = route.query;
+  void router.replace({ query: restQuery });
+}
+
+// Con el filtro puesto en el día de hoy y ningún disco, se avisa en vez de dejar la página vacía.
+const showNothingToday = computed(() => {
+  if (viewMode.value !== "all" || loading.value || error.value || discs.value.length > 0) return false;
+  const today = getDiscListDayRange();
+  return Boolean(selectedWeek.value && selectedWeek.value.every((value, index) => value === today[index]));
+});
 
 const savedFilterState = useSavedDiscFilters();
 const savedFilters = savedFilterState.filters;
@@ -440,15 +566,18 @@ const deleteSavedFilterMutation = savedFilterState.remove;
 const savedFilterPending = computed(() =>
   createSavedFilterMutation.isPending.value || updateSavedFilterMutation.isPending.value || deleteSavedFilterMutation.isPending.value
 );
-const selectedSavedFilterId = ref("");
-const appliedSavedFilterId = ref("");
-const savedFilterModalMode = ref<"save" | "rename" | null>(null);
-const savedFilterConfirmAction = ref<"update" | "delete" | null>(null);
+// El filtro aplicado se recuerda en la sesión: sigue marcado al volver a Discos
+// (también desde los accesos directos del Dashboard) hasta que el usuario lo cambie.
+const storedAppliedSavedFilterId = readDiscListAppliedSavedFilterId(useAuthStore().userId);
+const selectedSavedFilterId = ref(storedAppliedSavedFilterId);
+const appliedSavedFilterId = ref(storedAppliedSavedFilterId);
+const savedFiltersManagerOpen = ref(false);
+const savedFilterModalMode = ref<"save" | null>(null);
+const savedFilterConfirmAction = ref<"update" | null>(null);
 const savedFilterNotice = ref("");
 const savedFilterErrorNotice = ref("");
 const staleSavedFilterWarning = ref("");
 const savedFilterMutationError = ref("");
-const selectedSavedFilter = computed(() => savedFilters.value.find((filter) => filter.id === selectedSavedFilterId.value));
 const currentSavedCriteria = computed<SavedDiscFilterCriteria>(() => {
   const selection = getDiscListDateSelection(selectedWeek.value);
   const endYear = selectedWeek.value ? new Date(selectedWeek.value[1]).getUTCFullYear() : 0;
@@ -461,24 +590,61 @@ const currentSavedCriteria = computed<SavedDiscFilterCriteria>(() => {
   };
 });
 const currentCriteriaEmpty = computed(() => isEmptySavedDiscFilterCriteria(currentSavedCriteria.value));
-const matchingSavedFilter = computed(() =>
-  savedFilters.value.find((filter) => areSavedDiscFilterCriteriaEqual(filter.filters, currentSavedCriteria.value))
-);
+// Un filtro guardado solo guarda años. Si se está viendo un mes o una semana
+// (por ejemplo, desde «Novedades de la semana»), las fechas no cuentan al comparar.
+const browsingPeriodWithinYear = computed(() => getDiscListDateSelection(selectedWeek.value).month !== 0);
+function savedFilterMatchesCurrent(filter: SavedDiscFilter): boolean {
+  const current = browsingPeriodWithinYear.value
+    ? { ...currentSavedCriteria.value, yearFrom: filter.filters.yearFrom, yearTo: filter.filters.yearTo }
+    : currentSavedCriteria.value;
+  return areSavedDiscFilterCriteriaEqual(filter.filters, current);
+}
 const appliedSavedFilter = computed(() => savedFilters.value.find((filter) => filter.id === appliedSavedFilterId.value));
-const savedFilterConfirmTitle = computed(() => savedFilterConfirmAction.value === "delete" ? "Eliminar filtro guardado" : "Actualizar filtro guardado");
-const savedFilterConfirmTarget = computed(() => savedFilterConfirmAction.value === "update"
-  ? appliedSavedFilter.value
-  : selectedSavedFilter.value);
+const matchingSavedFilter = computed(() =>
+  appliedSavedFilter.value && savedFilterMatchesCurrent(appliedSavedFilter.value)
+    ? appliedSavedFilter.value
+    : savedFilters.value.find(savedFilterMatchesCurrent)
+);
+// Renombrar y eliminar se gestionan desde el diálogo «Gestionar filtros».
+const savedFilterConfirmTitle = "Actualizar filtro guardado";
+const savedFilterConfirmTarget = computed(() => appliedSavedFilter.value);
 const savedFilterConfirmMessage = computed(() => {
   const target = savedFilterConfirmTarget.value;
   if (!target) return "El filtro seleccionado ya no está disponible.";
-  return savedFilterConfirmAction.value === "delete"
-    ? `¿Eliminar el filtro «${target.name}»? Esta acción no se puede deshacer.`
-    : `¿Actualizar «${target.name}» con los criterios actuales?`;
+  return `¿Actualizar «${target.name}» con los criterios actuales?`;
 });
-const savedFilterConfirmLabel = computed(() => savedFilterConfirmAction.value === "delete" ? "Eliminar filtro" : "Actualizar filtro");
+const savedFilterConfirmLabel = "Actualizar filtro";
+const showSavedActions = computed(() => Boolean(matchingSavedFilter.value) || !currentCriteriaEmpty.value);
 const modifiedAppliedFilter = computed(() =>
-  Boolean(appliedSavedFilter.value && !areSavedDiscFilterCriteriaEqual(appliedSavedFilter.value.filters, currentSavedCriteria.value) && !currentCriteriaEmpty.value)
+  Boolean(appliedSavedFilter.value && !savedFilterMatchesCurrent(appliedSavedFilter.value) && !currentCriteriaEmpty.value)
+);
+watch(appliedSavedFilterId, (filterId) => writeDiscListAppliedSavedFilterId(useAuthStore().userId, filterId));
+// Si el filtro recordado ya no existe (borrado en otra pestaña o en Ajustes), se olvida.
+watch(
+  () => [savedFilterState.isSuccess.value, savedFilters.value] as const,
+  ([loaded, filters]) => {
+    if (!loaded) return;
+    if (appliedSavedFilterId.value && !filters.some(({ id }) => id === appliedSavedFilterId.value))
+      appliedSavedFilterId.value = "";
+    if (selectedSavedFilterId.value && !filters.some(({ id }) => id === selectedSavedFilterId.value))
+      selectedSavedFilterId.value = "";
+  },
+  { immediate: true }
+);
+// Si los filtros activos coinciden con un filtro guardado (por ejemplo, al volver a
+// Discos con los filtros restaurados), lo marcamos en «Mis filtros» para no confundir.
+watch(
+  () => matchingSavedFilter.value?.id,
+  (matchingId) => {
+    if (!matchingId) return;
+    selectedSavedFilterId.value = matchingId;
+    appliedSavedFilterId.value = matchingId;
+  },
+  { immediate: true }
+);
+// Las fechas no cuentan: siempre hay un año o una semana puestos al entrar en Discos.
+const savedFilterEmptyLabel = computed(() =>
+  selectedGenres.value.length || selectedCountry.value ? "Desactivar filtros" : "Sin filtros activos"
 );
 const savedCriteriaStatus = computed(() => {
   if (matchingSavedFilter.value) return "Guardado";
@@ -527,28 +693,14 @@ function openSaveFilterModal() {
   savedFilterModalMode.value = "save";
 }
 
-function beginRenameSavedFilter() {
-  if (!selectedSavedFilter.value) return;
-  savedFilterMutationError.value = "";
-  savedFilterErrorNotice.value = "";
-  savedFilterModalMode.value = "rename";
-}
-
 async function submitSavedFilterModal(name: string) {
   savedFilterMutationError.value = "";
   try {
-    if (savedFilterModalMode.value === "save") {
-      if (currentCriteriaEmpty.value) return;
-      const created = (await createSavedFilterMutation.mutateAsync({ name, filters: currentSavedCriteria.value })).result;
-      selectedSavedFilterId.value = created.id;
-      appliedSavedFilterId.value = "";
-      showSavedFilterNotice(`Filtro «${created.name}» guardado.`);
-    } else {
-      const target = selectedSavedFilter.value;
-      if (!target) return;
-      const updated = await updateSavedFilterMutation.mutateAsync({ id: target.id, payload: { name } });
-      showSavedFilterNotice(`Filtro renombrado a «${updated.result.name}».`);
-    }
+    if (currentCriteriaEmpty.value) return;
+    const created = (await createSavedFilterMutation.mutateAsync({ name, filters: currentSavedCriteria.value })).result;
+    selectedSavedFilterId.value = created.id;
+    appliedSavedFilterId.value = "";
+    showSavedFilterNotice(`Filtro «${created.name}» guardado.`);
     savedFilterModalMode.value = null;
   } catch (error) {
     savedFilterMutationError.value = getSavedFilterError(error);
@@ -562,33 +714,25 @@ function updateAppliedFilter() {
   savedFilterConfirmAction.value = "update";
 }
 
-function deleteSelectedSavedFilter() {
-  if (!selectedSavedFilter.value) return;
-  savedFilterConfirmAction.value = "delete";
-}
-
 function closeSavedFilterConfirmation() {
   if (!savedFilterPending.value) savedFilterConfirmAction.value = null;
 }
 
 async function confirmSavedFilterAction() {
-  const action = savedFilterConfirmAction.value;
   const target = savedFilterConfirmTarget.value;
-  if (!action || !target || savedFilterPending.value) return;
+  if (!savedFilterConfirmAction.value || !target || savedFilterPending.value) return;
   try {
-    if (action === "update") {
-      if (currentCriteriaEmpty.value) return;
-      const updated = await updateSavedFilterMutation.mutateAsync({
-        id: target.id,
-        payload: { filters: currentSavedCriteria.value },
-      });
-      showSavedFilterNotice(`Filtro «${updated.result.name}» actualizado.`);
-    } else {
-      await deleteSavedFilterMutation.mutateAsync(target.id);
-      if (appliedSavedFilterId.value === target.id) appliedSavedFilterId.value = "";
-      selectedSavedFilterId.value = "";
-      showSavedFilterNotice(`Filtro «${target.name}» eliminado.`);
-    }
+    if (currentCriteriaEmpty.value) return;
+    const updated = await updateSavedFilterMutation.mutateAsync({
+      id: target.id,
+      // Viendo una semana o un mes, se conservan los años del filtro guardado.
+      payload: {
+        filters: browsingPeriodWithinYear.value
+          ? { ...currentSavedCriteria.value, yearFrom: target.filters.yearFrom, yearTo: target.filters.yearTo }
+          : currentSavedCriteria.value,
+      },
+    });
+    showSavedFilterNotice(`Filtro «${updated.result.name}» actualizado.`);
     savedFilterConfirmAction.value = null;
   } catch (error) {
     savedFilterConfirmAction.value = null;
@@ -800,15 +944,35 @@ onUnmounted(() => {
   align-items: start;
 }
 
+/* Móvil: los seis modos en una rejilla de dos columnas, todos visibles sin scroll horizontal.
+   Con tres columnas «Todos los discos (7740)» ocupaba tres líneas y la píldora se deformaba. */
 .filters-wrap {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Todas las filas de la misma altura, aunque solo algún botón lleve contador en dos líneas. */
+  grid-auto-rows: 1fr;
   gap: 0.5rem;
 }
 
 .filters-wrap label {
-  text-align: center;
+  /* Contiene el radio oculto (sr-only es absoluto): si no, ensancha la página en móvil */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  min-width: 0;
+  min-height: 2.75rem;
+  /* Con dos líneas, una píldora totalmente redonda se ve deformada: esquinas algo menos redondas. */
+  border-radius: 1rem;
+  padding-inline: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* En móvil el contador baja a su propia línea, algo más pequeño. */
+.filters-wrap label > span {
+  font-size: 0.75rem;
 }
 
 @media (min-width: 640px) {
@@ -818,6 +982,18 @@ onUnmounted(() => {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
+  }
+
+  .filters-wrap label {
+    display: block;
+    min-height: 0;
+    border-radius: 9999px;
+    padding-inline: 1rem;
+    white-space: nowrap;
+  }
+
+  .filters-wrap label > span {
+    font-size: inherit;
   }
 }
 

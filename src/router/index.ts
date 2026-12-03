@@ -40,6 +40,13 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true },
   },
   {
+    path: "/profile/:userId",
+    name: "PublicUserProfile",
+    component: () =>
+      import("@/modules/community/public-profile/presentation/views/PublicProfileModal.vue"),
+    meta: { requiresAuth: true },
+  },
+  {
     path: "/activity",
     name: "Activity",
     component: () => import("@/modules/activity/presentation/views/ActivityView.vue"),
@@ -133,10 +140,15 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, requiresRole: "riffvalley" },
   },
   {
-    path: "/password",
-    name: "Password",
+    path: "/ajustes",
+    name: "Settings",
     component: () => import("@/modules/identity/account/password-change/PasswordChangeView.vue"),
     meta: { requiresAuth: true },
+  },
+  {
+    // Dirección antigua de la sección (antes «Perfil»): se mantiene para que los enlaces guardados sigan funcionando.
+    path: "/password",
+    redirect: "/ajustes",
   },
   {
     path: "/users",

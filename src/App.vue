@@ -63,28 +63,44 @@
     </section>
   </main>
   <div v-else-if="authReady" id="app-container">
-    <component :is="layoutComponent">
-      <router-view />
-    </component>
+    <ActivityDiscCardDialogHost>
+      <!-- Con un perfil público abierto desde la app, la página de origen sigue debajo tal como estaba. -->
+      <RouteScope :route="backgroundRoute">
+        <component :is="layoutComponent">
+          <router-view :route="backgroundRoute ?? undefined" />
+        </component>
+      </RouteScope>
+      <router-view v-if="backgroundRoute" />
+    </ActivityDiscCardDialogHost>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, ref, computed, watch } from "vue";
+import { defineComponent, ref, computed, watch, shallowRef, onBeforeUnmount } from "vue";
+import type { RouteLocationNormalizedLoaded } from "vue-router";
 import { useRoute, useRouter } from "vue-router";
 import DefaultLayout from "./layouts/default/DefaultLayout.vue";
 import LoginLayout from "./layouts/auth/LoginLayout.vue";
 import { useCatalogStore } from "@stores/catalog/catalog";
 import { useAuthStore } from "@/modules/identity/auth";
+import { ActivityDiscCardDialogHost } from "@/modules/activity";
+import { RouteScope, nextBackgroundRoute } from "@/app/profileOverlay";
 
 export default defineComponent({
   name: "App",
+  components: { ActivityDiscCardDialogHost, RouteScope },
   setup() {
     const route = useRoute();
     const router = useRouter();
     const catalogStore = useCatalogStore();
     const authStore = useAuthStore();
     const retrying = ref(false);
+
+    const backgroundRoute = shallowRef<RouteLocationNormalizedLoaded | null>(null);
+    const stopTrackingBackground = router.afterEach((to, from, failure) => {
+      if (!failure) backgroundRoute.value = nextBackgroundRoute(to, from, backgroundRoute.value);
+    });
+    onBeforeUnmount(stopTrackingBackground);
 
     watch(() => authStore.authStatus, (status) => {
       if (status === "authenticated") void catalogStore.fetchCatalog();
@@ -129,6 +145,7 @@ export default defineComponent({
     return {
       authStore,
       authReady,
+      backgroundRoute,
       route,
       isPasswordRecoveryPage,
       retrying,

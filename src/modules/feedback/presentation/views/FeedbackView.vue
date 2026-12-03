@@ -1,175 +1,137 @@
 <template>
-  <div class="p-4 md:p-6">
-    <div class="max-w-2xl mx-auto space-y-6">
+  <main class="p-4 md:p-6">
+    <div class="mx-auto max-w-3xl space-y-5">
+      <!-- Misma cabecera que el resto de secciones: centrada, con icono y subtítulo gris. -->
+      <header class="mb-8 text-center">
+        <div>
+          <h1
+            class="mb-2 text-2xl font-extrabold tracking-tight text-rv-navy dark:text-white sm:text-3xl"
+          >
+            <i class="fa-solid fa-bug mr-3" aria-hidden="true"></i>Sugerencias y bugs
+          </h1>
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+            Ayúdanos a mejorar Riff Valley compartiendo tus ideas o comunicando errores
+          </p>
+        </div>
+      </header>
 
-      <!-- Cabecera -->
-      <div class="text-center">
-        <h1 class="text-2xl md:text-3xl font-bold mb-2 text-gray-900 dark:text-white">
-          <i class="fa-solid fa-bug mr-2"></i>Bugs y Sugerencias
-        </h1>
-        <p class="text-sm text-gray-500 dark:text-gray-400">
-          ¿Encontraste un error o tienes una idea? Cuéntanos aquí.
-        </p>
-      </div>
+      <FeedbackFormModal
+        :open="submitModalOpen"
+        :submitting="submitting"
+        :error-message="submitError"
+        @close="closeSubmitModal"
+        @submit="handleSubmit"
+      />
 
-      <!-- Formulario -->
-      <div class="bg-white dark:bg-rv-darkCard rounded-2xl border border-gray-200 dark:border-white/10 shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-gray-100 dark:border-white/10 flex items-center gap-2">
-          <div class="w-7 h-7 rounded-lg bg-rv-pink/10 dark:bg-rv-pink/20 flex items-center justify-center">
-            <i class="fa-solid fa-pen text-rv-pink text-xs"></i>
+      <section aria-labelledby="feedback-history-title">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex min-w-0 items-baseline gap-2">
+            <h2
+              id="feedback-history-title"
+              class="text-base font-bold text-gray-900 dark:text-white"
+            >
+              Mis aportaciones
+            </h2>
+            <span v-if="query.data.value" class="text-xs text-gray-500 dark:text-gray-400">
+              {{ suggestions.length }}
+              {{ suggestions.length === 1 ? "aportación" : "aportaciones" }}
+            </span>
           </div>
-          <h2 class="text-sm font-bold text-gray-900 dark:text-white">Nuevo envío</h2>
+          <button
+            type="button"
+            class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-rv-navy px-3.5 py-2 text-sm font-semibold text-white hover:bg-rv-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rv-pink focus-visible:ring-offset-2 dark:bg-rv-purple dark:focus-visible:ring-offset-rv-darkBg"
+            @click="openSubmitModal"
+          >
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            Nueva aportación
+          </button>
         </div>
 
-        <form @submit.prevent="handleSubmit" class="p-5 space-y-4">
-
-          <!-- Tipo -->
-          <div class="flex gap-2">
+        <section
+          v-if="query.data.value"
+          aria-label="Resumen de aportaciones"
+          class="mt-2 flex flex-wrap gap-2"
+        >
+          <div
+            class="flex flex-wrap gap-2"
+            role="group"
+            aria-label="Filtrar mis aportaciones por estado"
+          >
             <button
+              v-for="option in statusOptions"
+              :key="option.value"
               type="button"
-              v-for="t in typeOptions"
-              :key="t.value"
-              @click="form.type = t.value"
-              class="flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-semibold transition-all duration-200 focus:outline-none"
-              :class="form.type === t.value
-                ? t.activeClass
-                : 'bg-white dark:bg-rv-darkSurface text-gray-500 dark:text-gray-400 border-gray-200 dark:border-white/10 hover:border-rv-pink/50 hover:text-rv-pink'">
-              <i :class="[t.icon, 'text-xs']"></i>
-              {{ t.label }}
+              :aria-pressed="activeStatus === option.value"
+              :class="statusPillClass(option.value)"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rv-pink focus-visible:ring-offset-2 dark:focus-visible:ring-offset-rv-darkBg"
+              @click="activeStatus = option.value"
+            >
+              {{ statusPillLabel(option.value) }}
+              <span class="tabular-nums">({{ countByStatus(option.value) }})</span>
             </button>
           </div>
+        </section>
 
-          <!-- Título -->
-          <div>
-            <label for="feedback-title" class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1.5">
-              Título <span class="text-rv-pink">*</span>
-              <input
-              v-model="form.title"
-              id="feedback-title"
-              type="text"
-              :placeholder="form.type === 'bug' ? 'Describe el problema...' : 'Describe tu sugerencia...'"
-              maxlength="200"
-              class="w-full border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 text-sm
-                     text-gray-800 dark:text-white bg-white dark:bg-rv-darkSurface
-                     placeholder:text-gray-400 dark:placeholder:text-gray-500
-                     focus:outline-none focus:ring-2 focus:ring-rv-pink/40 focus:border-rv-pink/40 transition-colors"
-              />
-            </label>
-          </div>
+        <div
+          v-if="isInitialLoading"
+          role="status"
+          class="flex items-center gap-2 rounded-xl bg-gray-50 px-4 py-5 text-sm text-gray-600 dark:bg-rv-darkSurface dark:text-gray-300"
+        >
+          <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+          Cargando tus aportaciones...
+        </div>
 
-          <!-- Descripción -->
-          <div>
-            <label for="feedback-description" class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1.5">
-              Descripción <span class="text-rv-pink">*</span>
-              <textarea
-              v-model="form.description"
-              id="feedback-description"
-              rows="4"
-              :placeholder="form.type === 'bug' ? 'Explica el problema con detalle...' : 'Explica tu idea con detalle...'"
-              class="w-full border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 text-sm
-                     text-gray-800 dark:text-white bg-white dark:bg-rv-darkSurface
-                     placeholder:text-gray-400 dark:placeholder:text-gray-500
-                     focus:outline-none focus:ring-2 focus:ring-rv-pink/40 focus:border-rv-pink/40 transition-colors resize-none">
-              </textarea>
-            </label>
-          </div>
-
-          <!-- Enviar -->
+        <div v-else-if="isError" class="rounded-xl bg-red-50 px-4 py-4 dark:bg-red-900/20">
+          <p class="text-sm text-red-700 dark:text-red-300">
+            No se pudieron cargar tus aportaciones.
+          </p>
           <button
-            type="submit"
-            :disabled="submitting || !form.title.trim() || !form.description.trim()"
-            class="w-full py-3 bg-gradient-to-r from-rv-pink to-rv-purple text-white font-bold rounded-xl
-                   hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity text-sm shadow-sm">
-            <i v-if="submitting" class="fa-solid fa-spinner fa-spin mr-2"></i>
-            <i v-else class="fa-solid fa-paper-plane mr-2"></i>
-            <span>{{ submitting ? 'Enviando...' : 'Enviar' }}</span>
+            type="button"
+            class="mt-2 text-sm font-semibold text-red-700 underline decoration-red-300 underline-offset-2 hover:text-red-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rv-pink dark:text-red-300 dark:hover:text-red-200"
+            @click="retry"
+          >
+            Reintentar
           </button>
-
-        </form>
-      </div>
-
-      <!-- Mis envíos -->
-      <div class="bg-white dark:bg-rv-darkCard rounded-2xl border border-gray-200 dark:border-white/10 shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-gray-100 dark:border-white/10 flex items-center gap-2 flex-wrap">
-          <div class="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-            <i class="fa-solid fa-clock-rotate-left text-amber-500 dark:text-amber-400 text-xs"></i>
-          </div>
-          <h2 class="text-sm font-bold text-gray-900 dark:text-white">Mis envíos</h2>
-          <div v-if="suggestions.length > 0" class="ml-auto flex items-center gap-1.5">
-            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400">
-              {{ counts.in_progress }} pendiente{{ counts.in_progress !== 1 ? 's' : '' }}
-            </span>
-            <span v-if="counts.done" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
-              {{ counts.done }} hecho{{ counts.done !== 1 ? 's' : '' }}
-            </span>
-            <span v-if="counts.rejected" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400">
-              {{ counts.rejected }} rechazado{{ counts.rejected !== 1 ? 's' : '' }}
-            </span>
-          </div>
         </div>
 
-        <!-- Loading -->
-        <div v-if="isInitialLoading" class="flex items-center justify-center gap-2 py-10 text-gray-400 dark:text-gray-500 text-sm">
-          <i class="fa-solid fa-spinner fa-spin"></i>
-          Cargando...
+        <div
+          v-else-if="suggestions.length === 0"
+          class="rounded-xl bg-gray-50 px-4 py-5 dark:bg-rv-darkSurface"
+        >
+          <p class="text-sm font-semibold text-gray-900 dark:text-white">
+            Sin aportaciones todavía
+          </p>
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            Cuando envíes una sugerencia o un bug, aparecerá aquí.
+          </p>
         </div>
 
-        <div v-else-if="isError" class="py-8 px-5 text-center">
-          <p class="text-sm text-red-600 dark:text-red-400 mb-3">No se pudieron cargar tus envíos.</p>
-          <button type="button" @click="retry" class="text-sm font-semibold text-rv-pink hover:underline">Reintentar</button>
-        </div>
-
-        <!-- Empty -->
-        <div v-else-if="suggestions.length === 0" class="py-12 text-center">
-          <div class="w-12 h-12 bg-gray-50 dark:bg-rv-darkSurface rounded-2xl flex items-center justify-center mx-auto mb-3">
-            <i class="fas fa-inbox text-gray-300 dark:text-gray-600 text-xl"></i>
-          </div>
-          <p class="font-semibold text-gray-900 dark:text-white mb-1 text-sm">Sin envíos todavía</p>
-          <p class="text-xs text-gray-400 dark:text-gray-500">Tus envíos aparecerán aquí una vez enviados.</p>
-        </div>
-
-        <!-- Lista -->
-        <ul v-else class="divide-y divide-gray-100 dark:divide-white/5">
-          <li v-for="s in suggestions" :key="s.id" class="px-5 py-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2 flex-wrap mb-1.5">
-                  <span :class="typeClass(s.type)" class="text-xs font-semibold px-2.5 py-0.5 rounded-full">
-                    <i :class="[typeIcon(s.type), 'mr-1']"></i>{{ typeLabel(s.type) }}
-                  </span>
-                  <span :class="statusClass(s.status)" class="text-xs font-semibold px-2.5 py-0.5 rounded-full">
-                    {{ statusLabel(s.status) }}
-                  </span>
-                </div>
-                <p class="font-semibold text-gray-800 dark:text-white text-sm">{{ s.title }}</p>
-                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">{{ s.description }}</p>
-                <p v-if="s.rejectionReason" class="text-xs text-red-500 dark:text-red-400 mt-1.5 italic bg-red-50 dark:bg-red-900/20 rounded-lg px-2.5 py-1.5">
-                  <i class="fa-solid fa-circle-xmark mr-1"></i>{{ s.rejectionReason }}
-                </p>
-                <p v-if="s.versionItem" class="text-xs text-green-600 dark:text-green-400 mt-1.5">
-                  <i class="fa-solid fa-code-branch mr-1"></i>Incluido en: {{ s.versionItem.description }}
-                </p>
-                <p class="text-xs text-gray-400 dark:text-gray-500 mt-1.5">{{ formatDate(s.createdAt) }}</p>
-              </div>
-            </div>
+        <ul v-else class="mt-3 space-y-2">
+          <li v-for="entry in suggestions" :key="entry.id">
+            <FeedbackHistoryCard :entry="entry" />
           </li>
         </ul>
-      </div>
-
+      </section>
     </div>
-  </div>
+  </main>
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from "vue";
+import { computed, ref, shallowRef } from "vue";
 import { useMyFeedbackQuery, useFeedbackMutations } from "../../application/useFeedback";
 import { feedbackErrorMessage } from "../../application/feedbackErrorMessage";
-import type { CreateFeedbackDto, FeedbackType } from "../../types/feedback";
+import type { FeedbackStatus } from "../../types/feedback";
+import FeedbackFormModal from "../components/FeedbackFormModal.vue";
+import FeedbackHistoryCard from "../components/FeedbackHistoryCard.vue";
+import type { CreateFeedbackDto } from "../../types/feedback";
 import SwalService from "@services/swal/SwalService";
 
-defineOptions({ name: "SuggestionsPage" });
+defineOptions({ name: "FeedbackView" });
 
-const query = useMyFeedbackQuery();
+type StatusFilter = FeedbackStatus | "all";
+
+const activeStatus = shallowRef<StatusFilter>("all");
+const query = useMyFeedbackQuery("all", activeStatus);
 const mutations = useFeedbackMutations();
 const suggestions = computed(() => query.data.value?.data ?? []);
 const counts = computed(() => query.data.value?.counts ?? { in_progress: 0, done: 0, rejected: 0 });
@@ -177,45 +139,78 @@ const isInitialLoading = computed(() => query.isPending.value && !query.data.val
 const isError = computed(() => query.isError.value);
 const retry = () => query.refetch();
 const submitting = computed(() => mutations.create.isPending.value);
+const submitModalOpen = ref(false);
+const submitError = ref("");
 
-const form = reactive<CreateFeedbackDto & { type: FeedbackType }>({
-  title: "",
-  description: "",
-  type: "suggestion",
-});
-
-const typeOptions = [
-  { value: "suggestion" as const, label: "Sugerencia", icon: "fa-solid fa-lightbulb", activeClass: "bg-blue-500 text-white border-blue-500" },
-  { value: "bug" as const, label: "Bug", icon: "fa-solid fa-bug", activeClass: "bg-red-500 text-white border-red-500" },
+const statusOptions: { value: StatusFilter; label: string }[] = [
+  { value: "all", label: "Todas" },
+  { value: "in_progress", label: "Pendientes" },
+  { value: "done", label: "Resueltos" },
+  { value: "rejected", label: "Rechazados" },
 ];
 
-async function handleSubmit() {
-  if (!form.title.trim() || !form.description.trim()) return;
-  const dto: CreateFeedbackDto = { title: form.title, description: form.description, type: form.type };
-  try {
-    await mutations.create.mutateAsync(dto);
-    Object.assign(form, { title: "", description: "", type: "suggestion" });
-    SwalService.success("Enviado correctamente");
-  } catch (error: unknown) {
-    SwalService.error(feedbackErrorMessage(error, "Error al enviar la solicitud"));
-  }
+function countByStatus(status: StatusFilter) {
+  return status === "all"
+    ? counts.value.in_progress + counts.value.done + counts.value.rejected
+    : counts.value[status];
 }
 
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
+function statusPillLabel(status: StatusFilter) {
+  if (status === "all") return "Todas";
+  const labels: Record<FeedbackStatus, [singular: string, plural: string]> = {
+    in_progress: ["Pendiente", "Pendientes"],
+    done: ["Resuelto", "Resueltos"],
+    rejected: ["Rechazado", "Rechazados"],
+  };
+  return labels[status][counts.value[status] === 1 ? 0 : 1];
+}
 
-const typeLabel = (type: FeedbackType) => type === "bug" ? "Bug" : "Sugerencia";
-const typeIcon = (type: FeedbackType) => type === "bug" ? "fa-solid fa-bug" : "fa-solid fa-lightbulb";
-const typeClass = (type: FeedbackType) => type === "bug"
-  ? "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400"
-  : "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400";
+function statusPillClass(status: StatusFilter) {
+  if (status === "all") {
+    return activeStatus.value === status
+      ? "bg-rv-navy text-white dark:bg-rv-purple"
+      : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-rv-darkSurface dark:text-gray-200 dark:hover:bg-white/10";
+  }
+  const palettes: Record<FeedbackStatus, { selected: string; idle: string }> = {
+    in_progress: {
+      selected:
+        "bg-yellow-600 text-white hover:bg-yellow-700 dark:bg-yellow-700 dark:hover:bg-yellow-600",
+      idle: "bg-yellow-100 text-yellow-900 hover:bg-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-200 dark:hover:bg-yellow-900/50",
+    },
+    done: {
+      selected:
+        "bg-green-700 text-white hover:bg-green-800 dark:bg-green-700 dark:hover:bg-green-600",
+      idle: "bg-green-100 text-green-900 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-200 dark:hover:bg-green-900/50",
+    },
+    rejected: {
+      selected: "bg-red-600 text-white hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-600",
+      idle: "bg-red-100 text-red-800 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-200 dark:hover:bg-red-900/50",
+    },
+  };
+  const palette = palettes[status];
+  return activeStatus.value === status ? palette.selected : palette.idle;
+}
 
-const statusLabel = (status: string) =>
-  ({ in_progress: "Pendiente", done: "Hecho", rejected: "Rechazado" }[status] ?? status);
-const statusClass = (status: string) =>
-  ({
-    in_progress: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400",
-    done: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400",
-    rejected: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400",
-  }[status] ?? "");
+function openSubmitModal() {
+  submitError.value = "";
+  submitModalOpen.value = true;
+}
+
+function closeSubmitModal() {
+  if (submitting.value) return;
+  submitModalOpen.value = false;
+  submitError.value = "";
+}
+
+async function handleSubmit(dto: CreateFeedbackDto) {
+  if (submitting.value) return;
+  submitError.value = "";
+  try {
+    await mutations.create.mutateAsync(dto);
+    submitModalOpen.value = false;
+    SwalService.success("Enviado correctamente");
+  } catch (error: unknown) {
+    submitError.value = feedbackErrorMessage(error, "Error al enviar la solicitud");
+  }
+}
 </script>
