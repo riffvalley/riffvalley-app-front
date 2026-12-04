@@ -101,6 +101,7 @@ import CalendarFilters from "../components/CalendarFilters.vue";
 import SwalService from "@services/swal/SwalService";
 import {
   appendDatedDiscGroups,
+  loadRemainingPages,
   useCalendarPagination,
 } from "../../application/calendarPagination";
 import { useCalendarLoadMoreObserver } from "../composables/useCalendarLoadMoreObserver";
@@ -149,15 +150,20 @@ export default defineComponent({
     });
 
     let fetchGen = 0;
+    // Generación cuyo mes se está cargando entero: mientras, no se piden páginas sueltas.
+    let fillingMonth = 0;
 
     const fetchAllPagesForMonth = async (gen: number) => {
       pauseLoadMoreObserver();
 
-      while (hasMore.value) {
-        if (gen !== fetchGen) return;
-        await fetchDiscs(gen);
-        await nextTick();
-      }
+      fillingMonth = gen;
+      await loadRemainingPages(
+        () => hasMore.value,
+        () => gen === fetchGen,
+        () => fetchDiscs(gen)
+      );
+      if (gen !== fetchGen) return;
+      fillingMonth = 0;
 
       resumeLoadMoreObserver();
     };
@@ -225,8 +231,9 @@ export default defineComponent({
 
     const catalogStore = useCatalogStore();
 
-    const fetchDiscs = async (gen?: number) => {
-      if (!beginPageLoad()) return;
+    // Devuelve true si la página llegó bien; false si no se pudo pedir, falló o ya no vale.
+    const fetchDiscs = async (gen = fetchGen): Promise<boolean> => {
+      if (!beginPageLoad()) return false;
 
       try {
 
@@ -250,7 +257,7 @@ export default defineComponent({
           endDate,
         ], selectedCountry.value || undefined);
 
-        if (gen !== undefined && gen !== fetchGen) return;
+        if (gen !== fetchGen) return false; // resultado obsoleto: descartar
 
         response.data.forEach((newGroup: any) => {
           newGroup.discs.forEach((disc: any) => {
@@ -260,10 +267,12 @@ export default defineComponent({
 
         appendDatedDiscGroups(groupedDiscs.value, response.data);
         recordPage(response.totalItems);
+        return true;
       } catch (error) {
-        SwalService.error('Error al cargar los discos');
+        if (gen === fetchGen) SwalService.error('Error al cargar los discos');
+        return false;
       } finally {
-        if (gen === undefined || gen === fetchGen) {
+        if (gen === fetchGen) {
           finishPageLoad();
           await nextTick();
           checkIfNeedsMore();
@@ -272,7 +281,7 @@ export default defineComponent({
     };
 
     const checkIfNeedsMore = () => {
-      if (!hasMore.value || loading.value || !loadMore.value) return;
+      if (!hasMore.value || loading.value || !loadMore.value || fillingMonth === fetchGen) return;
       const rect = loadMore.value.getBoundingClientRect();
       if (rect.top < window.innerHeight) {
         fetchDiscs();
