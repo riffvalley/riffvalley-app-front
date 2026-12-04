@@ -491,8 +491,8 @@ const {
   updateDisc,
   removeDisc,
 } = useDiscListCoordinator({
-  // Un filtro guardado aplicado se mantiene completo aunque la semana o el mes
-  // no tengan discos de alguno de sus géneros: solo lo cambia el usuario.
+  // Un filtro guardado aplicado conserva su país aunque la semana o el mes no
+  // tengan discos de ese país (los géneros elegidos no se quitan nunca).
   keepSelections: () => Boolean(appliedSavedFilterId.value),
 });
 
