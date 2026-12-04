@@ -238,10 +238,10 @@ export function useDiscListCoordinator(loaders: CoordinatorLoaders = {}) {
   }
 
   /*
-   * Las opciones solo traen los géneros y países con discos en la pestaña actual
-   * («Mis comentarios», «Favoritos»…). Si se mantiene una selección que no sale
-   * (p. ej. con un filtro guardado aplicado), se añade igualmente con su nombre
-   * para que el chip no muestre el id y se pueda quitar desde el selector.
+   * Las opciones solo traen los géneros y países con discos en el periodo y la
+   * pestaña actuales. El selector de géneros enseña además todos los demás del
+   * catálogo (se piden una vez): si eliges uno sin discos, la lista sale vacía.
+   * Un país elegido que no sale se añade con su nombre para poder quitarlo.
    */
   const knownGenres = new Map<string, DiscListOptionGenre>();
   const knownCountries = new Map<string, DiscListOptionCountry>();
@@ -257,12 +257,12 @@ export function useDiscListCoordinator(loaders: CoordinatorLoaders = {}) {
     let missing = false;
     const genreIds = new Set(response.genres.map(({ id }) => id.toLowerCase()));
     const extraGenres: DiscListOptionGenre[] = [];
-    for (const id of normalizedGenres.value) {
+    for (const [id, genre] of knownGenres) {
       if (genreIds.has(id)) continue;
-      const genre = knownGenres.get(id);
-      if (genre) extraGenres.push(genre);
-      else missing = true;
+      genreIds.add(id);
+      extraGenres.push(genre);
     }
+    if (normalizedGenres.value.some((id) => !genreIds.has(id))) missing = true;
     const extraCountries: DiscListOptionCountry[] = [];
     const countryId = selectedCountry.value;
     if (countryId && !response.countries.some(({ id }) => id === countryId)) {
@@ -274,7 +274,9 @@ export function useDiscListCoordinator(loaders: CoordinatorLoaders = {}) {
       extraGenres.length || extraCountries.length
         ? {
             countries: [...response.countries, ...extraCountries],
-            genres: [...response.genres, ...extraGenres],
+            genres: [...response.genres, ...extraGenres].sort((a, b) =>
+              a.name.localeCompare(b.name, "es", { sensitivity: "base" })
+            ),
           }
         : response;
     return { options, missing };
@@ -286,10 +288,11 @@ export function useDiscListCoordinator(loaders: CoordinatorLoaders = {}) {
     const merged = withSelectedOptions(response);
     options.value = merged.options;
     optionsSettledKey.value = identity;
-    if (merged.missing) void loadMissingNames(identity);
+    // El catálogo completo se pide una vez para que el selector tenga todos los géneros.
+    if (merged.missing || !catalogNamesRequested) void loadMissingNames(identity);
   }
 
-  /** Si aún no se conoce algún nombre, se pide una vez el catálogo completo. */
+  /** Pide una vez el catálogo completo de géneros y países. */
   async function loadMissingNames(identity: string) {
     if (catalogNamesRequested) return;
     catalogNamesRequested = true;
@@ -306,24 +309,15 @@ export function useDiscListCoordinator(loaders: CoordinatorLoaders = {}) {
   function reconcileSelections(response: DiscListOptions, action: FilterAction): boolean {
     if (action === "refresh" || loaders.keepSelections?.()) return false;
     const countryIds = new Set(response.countries.map(({ id }) => id));
-    const genreIds = new Set(response.genres.map(({ id }) => id.toLowerCase()));
     let nextCountry = selectedCountry.value;
-    let nextGenres = normalizedGenres.value;
 
     if (action !== "country" && action !== "artist" && nextCountry && !countryIds.has(nextCountry))
       nextCountry = "";
-    if (action !== "genres" && action !== "artist")
-      nextGenres = nextGenres.filter((id) => genreIds.has(id));
 
-    const changed =
-      nextCountry !== selectedCountry.value ||
-      nextGenres.length !== normalizedGenres.value.length ||
-      nextGenres.some((id, index) => id !== normalizedGenres.value[index]);
-    if (changed) {
-      selectedCountry.value = nextCountry;
-      selectedGenres.value = nextGenres;
-    }
-    return changed;
+    // Los géneros elegidos no se quitan nunca: el selector siempre los ofrece todos.
+    if (nextCountry === selectedCountry.value) return false;
+    selectedCountry.value = nextCountry;
+    return true;
   }
 
   const stopWatchingQuery = watch(
