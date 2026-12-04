@@ -442,12 +442,6 @@ router.beforeEach(async (to) => {
   const authStore = useAuthStore();
   watchActiveRouteAuthorization(authStore);
 
-  const isMaintenance = import.meta.env.VITE_MAINTENANCE_MODE === "true";
-
-  if (isMaintenance && to.name !== "Maintenance") {
-    return { name: "Maintenance" };
-  }
-
   const authStatus = await authStore.initializeAuth();
   if (authStatus === "error") {
     // Keep the existing password login reachable when session recovery is unavailable.
