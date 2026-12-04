@@ -589,7 +589,7 @@ describe("useDiscListCoordinator", () => {
     expect(coordinator.options.value.countries.map(({ id }) => id)).toEqual(["private-user-b"]);
   });
 
-  it("cross-filters countries and genres while preserving the last explicit filter action", async () => {
+  it("cross-filters countries, keeps every chosen genre and preserves the last explicit filter action", async () => {
     const optionsLoader = vi.fn(async (request: { countryId: string; genreIds: string[] }) => {
       if (request.countryId === "country-b" && request.genreIds.includes("genre-a")) {
         return {
@@ -636,21 +636,18 @@ describe("useDiscListCoordinator", () => {
     await settle();
 
     expect(coordinator.selectedCountry.value).toBe("country-b");
-    expect(coordinator.selectedGenres.value).toEqual([]);
-    expect(optionsLoader).toHaveBeenCalledWith(
+    expect(coordinator.selectedGenres.value).toEqual(["genre-a"]);
+    expect(optionsLoader).toHaveBeenLastCalledWith(
       expect.objectContaining({ countryId: "country-b", genreIds: ["genre-a"] })
     );
-    expect(optionsLoader).toHaveBeenLastCalledWith(
-      expect.objectContaining({ countryId: "country-b", genreIds: [] })
-    );
 
-    coordinator.setGenres(["genre-a"]);
+    coordinator.setGenres(["genre-a", "genre-b"]);
     await settle();
-    expect(coordinator.selectedGenres.value).toEqual(["genre-a"]);
+    expect(coordinator.selectedGenres.value).toEqual(["genre-a", "genre-b"]);
     expect(coordinator.selectedCountry.value).toBe("");
   });
 
-  it("keeps the selected genres and country after a period change when asked to", async () => {
+  it("keeps the selected country after a period change when asked to, and the genres always", async () => {
     const optionsLoader = vi.fn(async (request: { dateRange: [string, string] | null }) =>
       request.dateRange
         ? { countries: [], genres: [{ id: "genre-b", name: "B", color: null }] }
@@ -685,7 +682,7 @@ describe("useDiscListCoordinator", () => {
     coordinator.setSelectedWeek(["2026-11-13T00:00:00.000Z", "2026-11-19T23:59:59.999Z"]);
     await settle();
     await settle();
-    expect(coordinator.selectedGenres.value).toEqual(["genre-b"]);
+    expect(coordinator.selectedGenres.value).toEqual(["genre-a", "genre-b"]);
     expect(coordinator.selectedCountry.value).toBe("");
   });
 
@@ -714,7 +711,45 @@ describe("useDiscListCoordinator", () => {
 
     expect(coordinator.selectedGenres.value).toEqual(["g-metal", "g-stoner"]);
     expect(coordinator.options.value.genres).toContainEqual(stoner);
-    expect(loadNames).not.toHaveBeenCalled();
+    expect(loadNames).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers every catalog genre, in alphabetical order, even without discs in the period", async () => {
+    const optionsLoader = vi.fn().mockResolvedValue({
+      countries: [],
+      genres: [{ id: "g-stoner", name: "Stoner metal", color: null }],
+    });
+    const loadNames = vi.fn().mockResolvedValue({
+      countries: [],
+      genres: [
+        { id: "g-screamo", name: "Screamo", color: null },
+        { id: "g-stoner", name: "Stoner metal", color: null },
+        { id: "g-ambient", name: "Ambient", color: null },
+      ],
+    });
+    const { coordinator, scope } = setup(
+      async (request) => page(request, [], 0),
+      true,
+      optionsLoader,
+      undefined,
+      loadNames
+    );
+    scopes.push(scope);
+    await settle();
+    await settle();
+
+    expect(coordinator.options.value.genres.map(({ name }) => name)).toEqual([
+      "Ambient",
+      "Screamo",
+      "Stoner metal",
+    ]);
+
+    coordinator.setGenres(["g-screamo"]);
+    coordinator.setSelectedWeek(["2026-12-01T00:00:00.000Z", "2026-12-31T23:59:59.999Z"]);
+    await settle();
+    await settle();
+    expect(coordinator.selectedGenres.value).toEqual(["g-screamo"]);
+    expect(loadNames).toHaveBeenCalledTimes(1);
   });
 
   it("loads the catalog names once when a kept genre was never offered", async () => {

@@ -62,3 +62,18 @@ export function useCalendarPagination(pageSize: number) {
     finishPageLoad,
   };
 }
+
+/**
+ * Pide las páginas que faltan del mes, una detrás de otra, y para en cuanto el mes
+ * deja de ser el actual o una página no se puede pedir (ya hay otra en marcha o
+ * falló). Así nunca se queda girando sin esperar a la red, que congelaba la pestaña.
+ */
+export async function loadRemainingPages(
+  hasMore: () => boolean,
+  isCurrent: () => boolean,
+  loadPage: () => Promise<boolean>
+): Promise<void> {
+  while (hasMore() && isCurrent()) {
+    if (!(await loadPage())) return;
+  }
+}
