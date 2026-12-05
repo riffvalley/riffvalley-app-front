@@ -15,3 +15,7 @@ Las filas de «Top usuarios» en los rankings comunitarios de discos y portadas 
 ## Social Update (SOC-1–SOC-4)
 
 [Social Update](social-update.md): buzón de avisos, usuarios favoritos, recomendaciones de discos y escaparate público. En fase de diseño, sin implementar; el backend está pendiente de acordar.
+
+## Gamificación (SOC-5)
+
+[Gamificación](gamification.md): experiencia, niveles, rachas, logros, retos semanales y ranking público. En fase de diseño; parte de la rama de logros de Totti en el backend.

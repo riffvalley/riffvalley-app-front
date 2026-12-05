@@ -14,6 +14,7 @@ Convertir Riff Valley en algo más social: que los usuarios se enteren de lo que
 | **SOC-2 Usuarios favoritos** | Marcar con estrella a usuarios para seguir su actividad | — |
 | **SOC-3 Recomendaciones** | Enviar tarjetas de discos a otros usuarios | SOC-1 (avisar) y SOC-2 (sugerir destinatarios) |
 | **SOC-4 Escaparate** | Vitrina pública del usuario (estilo perfil de Steam) | SOC-2 (contador de seguidores) |
+| **SOC-5 Gamificación** | Experiencia, niveles, logros y retos ([plan aparte](gamification.md)) | SOC-1 (avisos) y SOC-4 (medallas y nivel en el escaparate) |
 
 Orden propuesto: **SOC-1 → SOC-2 → SOC-3 → SOC-4**. El escaparate podría adelantarse porque el modal de perfil público ya existe, pero es la pieza que más crecerá.
 
