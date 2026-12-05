@@ -11,3 +11,7 @@ La iniciativa PERF quedó completada y aceptada visual y funcionalmente por el u
 La integración usa exclusivamente `GET /api/users/:userId/public-profile?period=YYYY|all`, según `riffvalley-app-back/roadmap/community/perf-public-profile-api.md` (referencias backend `d4c6ccd` y `07b9b70`). No se consume el historial privado de usuarios ajenos ni el endpoint legacy de ranking anual.
 
 Las filas de «Top usuarios» en los rankings comunitarios de discos y portadas también navegan a este perfil.
+
+## Social Update (SOC-1–SOC-4)
+
+[Social Update](social-update.md): buzón de avisos, usuarios favoritos, recomendaciones de discos y escaparate público. En fase de diseño, sin implementar; el backend está pendiente de acordar.
