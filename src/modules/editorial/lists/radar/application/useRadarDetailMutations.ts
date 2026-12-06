@@ -74,18 +74,32 @@ export function useRadarDetailMutations(listId: MaybeRefOrGetter<string>) {
       await refreshCatalog();
     },
   });
+  const updateCatalogDisc = useMutation({
+    mutationFn: ({
+      discId,
+      payload,
+    }: {
+      discId: string;
+      payload: Parameters<typeof updateDisc>[1];
+    }) => updateDisc(discId, payload),
+    onSuccess: async () => {
+      await Promise.all([refreshAssignments(), refreshCatalog(), refreshCalendarList()]);
+    },
+  });
 
   return {
     assign: assign.mutateAsync,
     updateAssignment: updateAssignment.mutateAsync,
     removeAssignment: removeAssignment.mutateAsync,
     toggleFeatured: toggleFeatured.mutateAsync,
+    updateCatalogDisc: updateCatalogDisc.mutateAsync,
     isPending: computed(
       () =>
         assign.isPending.value ||
         updateAssignment.isPending.value ||
         removeAssignment.isPending.value ||
-        toggleFeatured.isPending.value
+        toggleFeatured.isPending.value ||
+        updateCatalogDisc.isPending.value
     ),
   };
 }
