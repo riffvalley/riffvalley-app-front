@@ -148,12 +148,24 @@
                   <img v-if="asignation.disc.image" :src="asignation.disc.image" alt="" />
                   <span v-else aria-hidden="true">{{ asignation.disc.artist.name.charAt(0) }}</span>
                 </div>
-                <RadarDiscSpotifyButton
-                  :disc-name="asignation.disc.name"
-                  :artist-name="asignation.disc.artist.name"
-                  :album-url="asignation.disc.link"
-                  class="radar-card-spotify"
-                />
+                <div class="radar-card-utility-actions">
+                  <RadarDiscSpotifyButton
+                    :disc-name="asignation.disc.name"
+                    :artist-name="asignation.disc.artist.name"
+                    :album-url="asignation.disc.link"
+                    class="radar-card-spotify"
+                  />
+                  <button
+                    v-if="canEditCatalog"
+                    type="button"
+                    class="radar-card-edit-catalog"
+                    :aria-label="`Editar datos de ${asignation.disc.name}`"
+                    title="Editar datos del disco"
+                    @click.stop="openDiscEditor(asignation)"
+                  >
+                    <i class="fa-solid fa-wrench" aria-hidden="true"></i>
+                  </button>
+                </div>
               </div>
 
               <div class="radar-card-info">
@@ -261,21 +273,28 @@
                   <span>Editar</span>
                 </button>
 
-                <button
-                  type="button"
-                  class="radar-validate-control"
-                  :class="asignation.done ? 'is-validated' : 'is-pending'"
-                  :aria-pressed="asignation.done"
-                  :aria-label="
-                    asignation.done
-                      ? `Desmarcar ${asignation.disc.name} como validado`
-                      : `Validar ${asignation.disc.name}`
-                  "
-                  :title="asignation.done ? 'Desmarcar como validado' : 'Validar disco'"
-                  @click="toggleDone(asignation)"
-                >
-                  <i class="fa-solid fa-check" aria-hidden="true"></i>
-                </button>
+                <div class="radar-validation-actions">
+                  <button
+                    type="button"
+                    class="radar-validate-control"
+                    :class="asignation.done ? 'is-validated' : 'is-pending'"
+                    :aria-pressed="asignation.done"
+                    :aria-label="
+                      asignation.done
+                        ? `Desmarcar ${asignation.disc.name} como validado`
+                        : `Validar ${asignation.disc.name}`
+                    "
+                    :title="asignation.done ? 'Desmarcar como validado' : 'Validar disco'"
+                    @click="toggleDone(asignation)"
+                  >
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                  </button>
+                  <RadarDiscActionsMenu
+                    :artist-name="asignation.disc.artist.name"
+                    :disc-name="asignation.disc.name"
+                    :image-url="asignation.disc.image"
+                  />
+                </div>
               </div>
 
               <div class="radar-card-move-row">
@@ -381,12 +400,24 @@
                 <img v-if="asignation.disc.image" :src="asignation.disc.image" alt="" />
                 <span v-else aria-hidden="true">{{ asignation.disc.artist.name.charAt(0) }}</span>
               </div>
-              <RadarDiscSpotifyButton
-                :disc-name="asignation.disc.name"
-                :artist-name="asignation.disc.artist.name"
-                :album-url="asignation.disc.link"
-                class="radar-card-spotify"
-              />
+              <div class="radar-card-utility-actions">
+                <RadarDiscSpotifyButton
+                  :disc-name="asignation.disc.name"
+                  :artist-name="asignation.disc.artist.name"
+                  :album-url="asignation.disc.link"
+                  class="radar-card-spotify"
+                />
+                <button
+                  v-if="canEditCatalog"
+                  type="button"
+                  class="radar-card-edit-catalog"
+                  :aria-label="`Editar datos de ${asignation.disc.name}`"
+                  title="Editar datos del disco"
+                  @click.stop="openDiscEditor(asignation)"
+                >
+                  <i class="fa-solid fa-wrench" aria-hidden="true"></i>
+                </button>
+              </div>
             </div>
 
             <div class="radar-card-info">
@@ -484,21 +515,28 @@
                 <span>Editar</span>
               </button>
 
-              <button
-                type="button"
-                class="radar-validate-control"
-                :class="asignation.done ? 'is-validated' : 'is-pending'"
-                :aria-pressed="asignation.done"
-                :aria-label="
-                  asignation.done
-                    ? `Desmarcar ${asignation.disc.name} como validado`
-                    : `Validar ${asignation.disc.name}`
-                "
-                :title="asignation.done ? 'Desmarcar como validado' : 'Validar disco'"
-                @click="toggleDone(asignation)"
-              >
-                <i class="fa-solid fa-check" aria-hidden="true"></i>
-              </button>
+              <div class="radar-validation-actions">
+                <button
+                  type="button"
+                  class="radar-validate-control"
+                  :class="asignation.done ? 'is-validated' : 'is-pending'"
+                  :aria-pressed="asignation.done"
+                  :aria-label="
+                    asignation.done
+                      ? `Desmarcar ${asignation.disc.name} como validado`
+                      : `Validar ${asignation.disc.name}`
+                  "
+                  :title="asignation.done ? 'Desmarcar como validado' : 'Validar disco'"
+                  @click="toggleDone(asignation)"
+                >
+                  <i class="fa-solid fa-check" aria-hidden="true"></i>
+                </button>
+                <RadarDiscActionsMenu
+                  :artist-name="asignation.disc.artist.name"
+                  :disc-name="asignation.disc.name"
+                  :image-url="asignation.disc.image"
+                />
+              </div>
             </div>
 
             <div class="radar-card-move-row">
@@ -550,6 +588,16 @@
       @close="editingAsignation = null"
       @submit="handleSaveDescription"
     />
+    <RadarDiscEditModal
+      v-if="editingDisc"
+      :key="editingDisc.id"
+      :disc="editingDisc.disc"
+      :genres="genres"
+      :genres-loading="genresQuery.isFetching.value"
+      :saving="savingDisc"
+      @close="editingDisc = null"
+      @save="handleSaveDisc"
+    />
   </div>
 </template>
 
@@ -560,13 +608,17 @@ import {
   useRadarAssignableUsersQuery,
   useRadarAssignmentsQuery,
   radarDetailQueryKeys,
+  useRadarGenresQuery,
 } from "../../application/radarDetailQueries";
 import { useRadarDetailMutations } from "../../application/useRadarDetailMutations";
 import { useAuthStore } from "@/modules/identity/auth";
+import { hasMinimumRole } from "@/modules/identity/shared";
 import type { EditorialAsignation, UpdateAsignationPayload } from "@services/asignation/asignation";
 import type { RvUser } from "@/modules/identity/users";
 import type { RadarAssignment } from "../../types/radarAssignment";
 import RadarDiscSpotifyButton from "../../../shared/presentation/components/DiscSpotifyButton.vue";
+import RadarDiscActionsMenu from "./RadarDiscActionsMenu.vue";
+import RadarDiscEditModal, { type RadarDiscEditPayload } from "./RadarDiscEditModal.vue";
 import DiscDescriptionModal from "@views/list/components/DiscDescriptionModal.vue";
 import SwalService from "@services/swal/SwalService";
 import { createWpPosts, type WeeklyWpPostRecord } from "@services/list/list";
@@ -582,12 +634,24 @@ export default defineComponent({
     },
   },
   emits: ["wp-published"],
-  components: { RadarDiscSpotifyButton, DiscDescriptionModal },
+  components: {
+    RadarDiscSpotifyButton,
+    RadarDiscActionsMenu,
+    RadarDiscEditModal,
+    DiscDescriptionModal,
+  },
   setup(props, { emit }) {
     const auth = useAuthStore();
     const queryClient = useQueryClient();
     const assignmentsQuery = useRadarAssignmentsQuery(() => props.listId);
     const usersQuery = useRadarAssignableUsersQuery();
+    const canEditCatalog = computed(() => hasMinimumRole(auth.role, "riffvalley"));
+    const editingDisc = ref<RadarAssignment | null>(null);
+    const savingDisc = ref(false);
+    const genresQuery = useRadarGenresQuery(
+      () => canEditCatalog.value && Boolean(editingDisc.value)
+    );
+    const genres = computed(() => genresQuery.data.value ?? []);
     const mutations = useRadarDetailMutations(() => props.listId);
     const assignmentsKey = computed(() =>
       radarDetailQueryKeys.assignments(
@@ -634,6 +698,23 @@ export default defineComponent({
     const editingUserAsignationId = ref<string | null>(null);
     const editingAsignation = ref<RadarAssignment | null>(null);
     const savingDescription = ref(false);
+    const openDiscEditor = (asignation: RadarAssignment) => {
+      if (canEditCatalog.value) editingDisc.value = asignation;
+    };
+    const handleSaveDisc = async (payload: RadarDiscEditPayload) => {
+      const asignation = editingDisc.value;
+      if (!asignation) return;
+      savingDisc.value = true;
+      try {
+        await mutations.updateCatalogDisc({ discId: asignation.disc.id, payload });
+        SwalService.success("Datos del disco actualizados");
+        editingDisc.value = null;
+      } catch {
+        SwalService.error("No se pudieron guardar los datos del disco");
+      } finally {
+        savingDisc.value = false;
+      }
+    };
 
     const startEditingUser = async (asignation: RadarAssignment) => {
       editingUserAsignationId.value = asignation.id;
@@ -902,6 +983,13 @@ export default defineComponent({
       getDiscCountry,
       editingAsignation,
       savingDescription,
+      canEditCatalog,
+      editingDisc,
+      savingDisc,
+      genresQuery,
+      genres,
+      openDiscEditor,
+      handleSaveDisc,
       openDescriptionModal,
       handleSaveDescription,
       getWeeklyWpPost,
@@ -951,7 +1039,7 @@ export default defineComponent({
 .radar-card-header {
   position: relative;
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) 44px;
+  grid-template-columns: 52px minmax(0, 1fr) 92px;
   align-items: center;
   gap: 0.75rem;
   min-width: 0;
@@ -959,7 +1047,7 @@ export default defineComponent({
 }
 
 .radar-card-header-with-close {
-  grid-template-columns: 52px minmax(0, 1fr) 44px 44px;
+  grid-template-columns: 52px minmax(0, 1fr) 92px 44px;
 }
 
 .radar-card-cover {
@@ -997,9 +1085,6 @@ export default defineComponent({
 
 .radar-card-spotify {
   display: flex;
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
   width: 44px;
   min-width: 44px;
   min-height: 44px;
@@ -1009,6 +1094,49 @@ export default defineComponent({
   background: #22c55e;
   color: white;
   transition: background-color 150ms ease;
+}
+
+.radar-card-utility-actions {
+  display: flex;
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  gap: 0.35rem;
+}
+
+.radar-card-edit-catalog {
+  display: inline-flex;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(229 231 235);
+  border-radius: 0.6rem;
+  background: rgb(249 250 251);
+  color: rgb(55 65 81);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.radar-card-edit-catalog:hover {
+  border-color: rgb(199 210 254);
+  background: rgb(238 242 255);
+  color: rgb(67 56 202);
+}
+
+.dark .radar-card-edit-catalog {
+  border-color: rgb(255 255 255 / 10%);
+  background: rgb(255 255 255 / 5%);
+  color: rgb(229 231 235);
+}
+
+.dark .radar-card-edit-catalog:hover {
+  border-color: rgb(244 114 182 / 35%);
+  background: rgb(244 114 182 / 12%);
+  color: rgb(249 168 212);
 }
 
 .radar-card-spotify:hover {
@@ -1170,6 +1298,14 @@ export default defineComponent({
   min-width: 0;
   align-items: center;
   gap: 0.75rem;
+}
+
+.radar-validation-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
 }
 
 .radar-assignee-control {
@@ -1397,7 +1533,17 @@ export default defineComponent({
     min-width: 0;
   }
 
+  .radar-card-utility-actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
   .radar-card-spotify {
+    width: 52px;
+  }
+
+  .radar-card-edit-catalog {
     width: 52px;
   }
 
@@ -1447,7 +1593,7 @@ export default defineComponent({
 
   .radar-editorial-controls {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.6rem;
     width: 100%;
   }
@@ -1465,8 +1611,9 @@ export default defineComponent({
     padding: 0 0.6rem;
   }
 
-  .radar-validate-control {
+  .radar-validation-actions {
     grid-column: 2;
+    justify-self: end;
   }
 
   .radar-card-move-row {
@@ -1530,13 +1677,13 @@ export default defineComponent({
   }
 
   .radar-card-header {
-    grid-template-columns: 44px minmax(0, 1fr) 36px;
+    grid-template-columns: 44px minmax(0, 1fr) 76px;
     gap: 0.5rem;
     padding: 0.5rem 0.65rem 0;
   }
 
   .radar-card-header-with-close {
-    grid-template-columns: 44px minmax(0, 1fr) 36px 36px;
+    grid-template-columns: 44px minmax(0, 1fr) 76px 36px;
   }
 
   .radar-card-image {
@@ -1546,6 +1693,17 @@ export default defineComponent({
   }
 
   .radar-card-spotify {
+    width: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 0.5rem;
+  }
+
+  .radar-card-utility-actions {
+    gap: 0.25rem;
+  }
+
+  .radar-card-edit-catalog {
     width: 36px;
     min-width: 36px;
     min-height: 36px;
