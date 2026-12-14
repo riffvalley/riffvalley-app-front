@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
-import { TOPS_FIRST_YEAR, getCurrentTopYear, isSelectableTopYear } from "../../application/topYear";
+import {
+  getCurrentTopYear,
+  getTopYearOptions,
+  isSelectableTopYear,
+} from "../../application/topYear";
 import {
   isValidTopCalendarDate,
   validateTopCover,
@@ -35,6 +39,7 @@ const emit = defineEmits<{
 const form = reactive({
   title: props.top?.title ?? "",
   discId: props.top?.discId ?? "",
+  editionYear: props.top?.editionYear ?? props.year,
   date: props.top?.date ?? "",
   articleUrl: props.top?.articleUrl ?? "",
   instagramUrl: props.top?.instagramUrl ?? "",
@@ -48,6 +53,7 @@ const dialogRef = ref<HTMLElement | null>(null);
 let previousFocus: HTMLElement | null = null;
 const validation = reactive({ articleUrl: "", instagramUrl: "", general: "" });
 const currentYear = computed(() => getCurrentTopYear());
+const yearOptions = computed(() => getTopYearOptions());
 const isEdit = computed(() => props.mode === "edit");
 const publicStatusLabel = computed(() =>
   props.top?.status === "published" ? "Publicado" : "Programado"
@@ -100,20 +106,30 @@ function validateAndSave() {
     validation.general = "Selecciona un disco.";
     return;
   }
-  if (!isValidTopCalendarDate(form.date, props.year) || !isSelectableTopYear(props.year)) {
-    validation.general = `Selecciona una fecha válida de ${props.year}, entre ${TOPS_FIRST_YEAR} y ${currentYear.value}.`;
+  if (!isSelectableTopYear(form.editionYear)) {
+    validation.general = `Selecciona un año de edición entre 2020 y ${currentYear.value}.`;
+    return;
+  }
+  if (!isValidTopCalendarDate(form.date)) {
+    validation.general = "Selecciona una fecha válida en formato día, mes y año.";
     return;
   }
   if (validation.articleUrl || validation.instagramUrl) return;
 
   if (props.mode === "create") {
-    emit("save", { title: form.title.trim(), discId: form.discId, date: form.date });
+    emit("save", {
+      title: form.title.trim(),
+      discId: form.discId,
+      editionYear: form.editionYear,
+      date: form.date,
+    });
     return;
   }
   if (!props.top) return;
   const input: UpdateTopInput = {};
   if (form.title.trim() !== props.top.title) input.title = form.title.trim();
   if (form.discId !== props.top.discId) input.discId = form.discId;
+  if (form.editionYear !== props.top.editionYear) input.editionYear = form.editionYear;
   if (form.date !== props.top.date) input.date = form.date;
   const article = form.articleUrl.trim() || null;
   const instagram = form.instagramUrl.trim() || null;
@@ -198,7 +214,7 @@ function onDialogKeydown(event: KeyboardEvent) {
                 {{
                   isEdit
                     ? "Actualiza la información editorial del top."
-                    : `Completa los datos principales del top de ${year}.`
+                    : "Completa los datos principales de la edición."
                 }}
               </p>
             </div>
@@ -238,6 +254,22 @@ function onDialogKeydown(event: KeyboardEvent) {
               />
             </div>
             <label
+              for="top-edition-year"
+              class="grid gap-1.5 text-sm font-semibold text-gray-700 dark:text-gray-200"
+              >Año de edición<select
+                id="top-edition-year"
+                v-model.number="form.editionYear"
+                required
+                class="min-h-11 rounded-xl border border-gray-300 bg-white px-3 text-sm font-normal text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rv-purple dark:border-white/15 dark:bg-rv-darkSurface dark:text-white"
+              >
+                <option v-for="option in yearOptions" :key="option" :value="option">
+                  {{ option }}
+                </option></select
+              ><span class="text-xs font-normal text-gray-600 dark:text-gray-300"
+                >Año al que pertenece esta edición.</span
+              ></label
+            >
+            <label
               for="top-date"
               class="grid gap-1.5 text-sm font-semibold text-gray-700 dark:text-gray-200"
               >Fecha prevista<input
@@ -245,12 +277,9 @@ function onDialogKeydown(event: KeyboardEvent) {
                 v-model="form.date"
                 type="date"
                 required
-                :min="`${year}-01-01`"
-                :max="`${year}-12-31`"
                 class="min-h-11 rounded-xl border border-gray-300 bg-white px-3 text-sm font-normal text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rv-purple dark:border-white/15 dark:bg-rv-darkSurface dark:text-white"
               /><span class="text-xs font-normal text-gray-600 dark:text-gray-300"
-                >Debe pertenecer a {{ year }}. Se permiten fechas históricas y futuras dentro del
-                año.</span
+                >Fecha prevista o real de publicación; puede ser de otro año que la edición.</span
               ></label
             >
           </fieldset>

@@ -24,6 +24,7 @@ function makeTop(status: AdministrativeTop["status"], isPublished: boolean): Adm
     id: `${status}-${isPublished}`,
     title: `Top ${status} ${isPublished}`,
     date: "2026-01-01",
+    editionYear: 2026,
     status,
     discId: "disc-1",
     disc: { id: "disc-1", name: "Disco de ejemplo", artistName: "Artista", image: null },

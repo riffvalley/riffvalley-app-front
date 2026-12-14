@@ -11,6 +11,7 @@ export interface AdministrativeTop {
   id: string;
   title: string;
   date: string;
+  editionYear: number;
   status: TopStatus;
   discId: string;
   disc: TopDiscProjection;
@@ -25,13 +26,14 @@ export interface AdministrativeTop {
 export interface TopWriteInput {
   title: string;
   discId: string;
+  editionYear: number;
   date: string;
   articleUrl?: string | null;
   instagramUrl?: string | null;
   isPublished?: boolean;
 }
 
-export type CreateTopInput = Pick<TopWriteInput, "title" | "discId" | "date"> &
+export type CreateTopInput = Pick<TopWriteInput, "title" | "discId" | "editionYear" | "date"> &
   Partial<Pick<TopWriteInput, "articleUrl" | "instagramUrl">>;
 
 export type UpdateTopInput = Partial<TopWriteInput>;

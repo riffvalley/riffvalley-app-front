@@ -23,6 +23,7 @@ const top: AdministrativeTop = {
   id: "top-1",
   title: "Top",
   date: "2026-12-01",
+  editionYear: 2026,
   status: "scheduled",
   discId: "disc-1",
   disc: { id: "disc-1", name: "Disco", artistName: "Artista", image: null },
@@ -111,7 +112,7 @@ describe("Tops administrative operations", () => {
     apiMocks.createAdministrativeTop.mockResolvedValue(top);
     addList();
     await operations.create.mutateAsync({
-      input: { title: "Top", discId: "disc-1", date: "2026-12-01" },
+      input: { title: "Top", discId: "disc-1", editionYear: 2026, date: "2026-12-01" },
       requested,
     });
     expect(apiMocks.createAdministrativeTop).toHaveBeenCalledOnce();

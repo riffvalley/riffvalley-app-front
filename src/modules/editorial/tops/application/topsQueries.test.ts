@@ -16,6 +16,7 @@ function makeTop(id: string): AdministrativeTop {
     id,
     title: `Top ${id}`,
     date: "2026-12-31",
+    editionYear: 2026,
     status: "scheduled",
     discId: `disc-${id}`,
     disc: { id: `disc-${id}`, name: `Disco ${id}`, artistName: "Artista", image: null },

@@ -1,21 +1,17 @@
-import { getCurrentTopYear, isSelectableTopYear } from "./topYear";
+import { getCurrentTopYear } from "./topYear";
 
 export const MAX_TOP_IMAGE_BYTES = 2 * 1024 * 1024;
 export const TOP_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 
-export function isValidTopCalendarDate(
-  date: string,
-  selectedYear: number,
-  now = new Date()
-): boolean {
-  if (!isSelectableTopYear(selectedYear, now) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+export function isValidTopCalendarDate(date: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
   const [year, month, day] = date.split("-").map(Number);
-  const value = new Date(Date.UTC(year, month - 1, day));
+  const value = new Date(0);
+  value.setUTCFullYear(year, month - 1, day);
   return (
     value.getUTCFullYear() === year &&
     value.getUTCMonth() === month - 1 &&
-    value.getUTCDate() === day &&
-    year === selectedYear
+    value.getUTCDate() === day
   );
 }
 

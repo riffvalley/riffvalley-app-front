@@ -8,16 +8,15 @@ import {
 } from "./topValidation";
 
 describe("Tops form validation", () => {
-  const now = new Date("2026-06-15T12:00:00.000Z");
-
-  it("accepts real calendar dates within the selected allowed year, including historical dates", () => {
-    expect(isValidTopCalendarDate("2026-01-01", 2026, now)).toBe(true);
-    expect(isValidTopCalendarDate("2026-12-31", 2026, now)).toBe(true);
-    expect(isValidTopCalendarDate("2025-12-31", 2026, now)).toBe(false);
-    expect(isValidTopCalendarDate("2026-02-31", 2026, now)).toBe(false);
-    expect(isValidTopCalendarDate("2020-02-29", 2020, now)).toBe(true);
-    expect(isValidTopCalendarDate("2019-12-31", 2019, now)).toBe(false);
-    expect(isValidTopCalendarDate("2027-01-01", 2027, now)).toBe(false);
+  it("validates real calendar dates independently from edition year", () => {
+    expect(isValidTopCalendarDate("2026-01-01")).toBe(true);
+    expect(isValidTopCalendarDate("2026-12-31")).toBe(true);
+    expect(isValidTopCalendarDate("2025-12-31")).toBe(true);
+    expect(isValidTopCalendarDate("2027-01-01")).toBe(true);
+    expect(isValidTopCalendarDate("2026-02-31")).toBe(false);
+    expect(isValidTopCalendarDate("2020-02-29")).toBe(true);
+    expect(isValidTopCalendarDate("2019-02-29")).toBe(false);
+    expect(isValidTopCalendarDate("2026-1-01")).toBe(false);
   });
 
   it.each([

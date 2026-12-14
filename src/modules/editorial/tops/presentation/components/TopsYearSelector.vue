@@ -11,7 +11,7 @@ const selectedYear = defineModel<number>("year", { required: true });
       for="tops-year"
       class="flex items-center gap-3 text-sm font-semibold text-gray-700 dark:text-gray-200"
     >
-      Año
+      Año de edición
       <select
         id="tops-year"
         v-model.number="selectedYear"

@@ -22,7 +22,7 @@ function publicStatusLabel(status: AdministrativeTop["status"]): string {
   >
     <table class="w-full min-w-[1024px] border-collapse text-left text-sm">
       <caption class="sr-only">
-        Tops del año seleccionado, ordenados por fecha prevista.
+        Tops de la edición seleccionada, ordenados por fecha prevista de publicación.
       </caption>
       <thead
         class="bg-gray-50 text-xs uppercase tracking-wide text-gray-600 dark:bg-rv-darkSurface dark:text-gray-300"

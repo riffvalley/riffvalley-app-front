@@ -56,14 +56,27 @@ describe("administrative Tops API", () => {
 
     await expect(getAdministrativeTop("top/id", signal)).resolves.toBe(top);
     expect(api.get).toHaveBeenLastCalledWith("/tops/top%2Fid", { signal });
-    await createAdministrativeTop({ title: "Top", discId: "disc-1", date: "2026-12-01" });
+    await createAdministrativeTop({
+      title: "Top",
+      discId: "disc-1",
+      editionYear: 2025,
+      date: "2026-12-01",
+    });
     expect(api.post).toHaveBeenCalledWith("/tops", {
       title: "Top",
       discId: "disc-1",
+      editionYear: 2025,
       date: "2026-12-01",
     });
-    await updateAdministrativeTop("top/id", { articleUrl: null, isPublished: true });
+    await updateAdministrativeTop("top/id", {
+      editionYear: 2025,
+      date: "2026-12-01",
+      articleUrl: null,
+      isPublished: true,
+    });
     expect(api.patch).toHaveBeenCalledWith("/tops/top%2Fid", {
+      editionYear: 2025,
+      date: "2026-12-01",
       articleUrl: null,
       isPublished: true,
     });
