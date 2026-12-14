@@ -182,6 +182,14 @@
     "icon": "fa-solid fa-flag"
   },
   {
+    "to": "/tops",
+    "label": "Tops",
+    "activeClass": "bg-gray-700",
+    "type": "riff-valley",
+    "requiredRole": "riffvalley",
+    "icon": "fa-solid fa-ranking-star"
+  },
+  {
     "to": "/disc-list-error",
     "label": "Discos en Revisión",
     "activeClass": "bg-gray-700",
