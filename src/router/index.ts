@@ -128,6 +128,12 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, requiresRole: "riffvalley" },
   },
   {
+    path: "/tops",
+    name: "TopsManagement",
+    component: () => import("@/modules/editorial/tops/presentation/views/TopsManagementView.vue"),
+    meta: { requiresAuth: true, requiresRole: "riffvalley" },
+  },
+  {
     path: "/articles",
     name: "Articles",
     component: () => import("@views/articles/ArticlesKanban.vue"),

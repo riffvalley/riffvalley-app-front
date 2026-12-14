@@ -43,7 +43,9 @@ describe("import options in sidebar", () => {
       data: {
         version: { latest: "1.8.4" },
         ...(role === "riffvalley" || role === "superadmin" ? { petitions: { pending: 4 } } : {}),
-        ...(role === "superadmin" ? { suggestions: { inProgressIds: ["read-id", "unread-a", "unread-b"] } } : {}),
+        ...(role === "superadmin"
+          ? { suggestions: { inProgressIds: ["read-id", "unread-a", "unread-b"] } }
+          : {}),
       },
     });
     if (role === "superadmin") useSupportStore().markAsRead("read-id");
@@ -66,21 +68,15 @@ describe("import options in sidebar", () => {
     const wrapper = await renderAs("riffvalley");
 
     expect(wrapper.find('[data-to="/import"]').exists()).toBe(false);
-    expect(wrapper.find('[data-to="/import-discs"]').text()).toContain(
-      "Importar Discos",
-    );
+    expect(wrapper.find('[data-to="/import-discs"]').text()).toContain("Importar Discos");
     wrapper.unmount();
   });
 
   it("shows both authorized options to superadmin", async () => {
     const wrapper = await renderAs("superadmin");
 
-    expect(wrapper.find('[data-to="/import"]').text()).toContain(
-      "Añadir Discos",
-    );
-    expect(wrapper.find('[data-to="/import-discs"]').text()).toContain(
-      "Importar Discos",
-    );
+    expect(wrapper.find('[data-to="/import"]').text()).toContain("Añadir Discos");
+    expect(wrapper.find('[data-to="/import-discs"]').text()).toContain("Importar Discos");
     wrapper.unmount();
   });
 
@@ -112,7 +108,7 @@ describe("import options in sidebar", () => {
       expect(entries[0]?.text()).toContain("Calendario");
       expect(wrapper.find('[data-to="/calendar-baby"]').exists()).toBe(false);
       wrapper.unmount();
-    },
+    }
   );
 
   it.each(["user", "collaborator", "riffvalley", "superadmin"] as const)(
@@ -127,7 +123,35 @@ describe("import options in sidebar", () => {
       expect(statisticsEntries).toHaveLength(1);
       expect(statisticsEntries[0]?.text()).toContain("Estadísticas");
       wrapper.unmount();
-    },
+    }
+  );
+
+  it.each(["riffvalley", "superadmin"] as const)(
+    "shows the Tops entry under Riff Valley to %s",
+    async (role) => {
+      const wrapper = await renderAs(role);
+      const entries = wrapper.findAll('[data-to="/tops"]');
+      expect(entries).toHaveLength(1);
+      expect(entries[0]?.text()).toContain("Tops");
+      expect(
+        entries[0]?.element.closest("details")?.querySelector("summary")?.textContent
+      ).toContain("Riff Valley");
+      const destinations = wrapper
+        .findAll("a[data-to]")
+        .map((entry) => entry.attributes("data-to"));
+      expect(destinations).toContain("/national-releases");
+      expect(destinations.indexOf("/tops")).toBe(destinations.indexOf("/national-releases") + 1);
+      wrapper.unmount();
+    }
+  );
+
+  it.each(["user", "collaborator"] as const)(
+    "hides the Tops management entry from %s",
+    async (role) => {
+      const wrapper = await renderAs(role);
+      expect(wrapper.find('[data-to="/tops"]').exists()).toBe(false);
+      wrapper.unmount();
+    }
   );
 
   it("marks the canonical calendar entry active at /calendar", async () => {
@@ -168,7 +192,9 @@ describe("import options in sidebar", () => {
     user.unmount();
 
     const riffvalley = await renderAs("riffvalley");
-    expect(riffvalley.find('[data-to="/admin/disc-requests"]').text()).toContain("Solicitudes de discos");
+    expect(riffvalley.find('[data-to="/admin/disc-requests"]').text()).toContain(
+      "Solicitudes de discos"
+    );
     expect(riffvalley.find('[data-to="/petitions"]').exists()).toBe(false);
     riffvalley.unmount();
   });
