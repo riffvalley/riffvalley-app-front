@@ -135,6 +135,12 @@ describe("import options in sidebar", () => {
       expect(entries[0]?.text()).toContain("Tops");
       expect(
         entries[0]?.element.closest("details")?.querySelector("summary")?.textContent
+      ).toContain("Tops y Premios");
+      expect(
+        entries[0]?.element
+          .closest("details")
+          ?.parentElement?.closest("details")
+          ?.querySelector("summary")?.textContent
       ).toContain("Riff Valley");
       const destinations = wrapper
         .findAll("a[data-to]")
@@ -144,6 +150,35 @@ describe("import options in sidebar", () => {
       wrapper.unmount();
     }
   );
+
+  it.each(["riffvalley", "superadmin"] as const)(
+    "shows Premios under Riff Valley to %s",
+    async (role) => {
+      const wrapper = await renderAs(role);
+      const entry = wrapper.find('[data-to="/awards"]');
+      expect(entry.exists()).toBe(true);
+      expect(entry.text()).toContain("Premios");
+      expect(entry.element.closest("details")?.querySelector("summary")?.textContent).toContain(
+        "Tops y Premios"
+      );
+      expect(
+        entry.element
+          .closest("details")
+          ?.parentElement?.closest("details")
+          ?.querySelector("summary")?.textContent
+      ).toContain("Riff Valley");
+      expect(entry.element.closest("details")).toBe(
+        wrapper.find('[data-to="/tops"]').element.closest("details")
+      );
+      wrapper.unmount();
+    }
+  );
+
+  it.each(["user", "collaborator"] as const)("hides Premios from %s", async (role) => {
+    const wrapper = await renderAs(role);
+    expect(wrapper.find('[data-to="/awards"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
 
   it.each(["user", "collaborator"] as const)(
     "hides the Tops management entry from %s",

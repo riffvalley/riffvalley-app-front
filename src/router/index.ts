@@ -134,6 +134,24 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, requiresRole: "riffvalley" },
   },
   {
+    path: "/awards",
+    name: "AwardsManagement",
+    component: () => import("@/modules/editorial/awards/presentation/views/AwardsManagementView.vue"),
+    meta: { requiresAuth: true, requiresRole: "riffvalley" },
+  },
+  {
+    path: "/awards/:genreId",
+    name: "AwardEditions",
+    component: () => import("@/modules/editorial/awards/presentation/views/AwardEditionsView.vue"),
+    meta: { requiresAuth: true, requiresRole: "riffvalley" },
+  },
+  {
+    path: "/awards/:genreId/editions/:editionId",
+    name: "AwardEdition",
+    component: () => import("@/modules/editorial/awards/presentation/views/AwardEditionView.vue"),
+    meta: { requiresAuth: true, requiresRole: "riffvalley" },
+  },
+  {
     path: "/articles",
     name: "Articles",
     component: () => import("@views/articles/ArticlesKanban.vue"),
