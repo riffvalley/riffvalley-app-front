@@ -182,12 +182,28 @@
     "icon": "fa-solid fa-flag"
   },
   {
-    "to": "/tops",
-    "label": "Tops",
+    "to": "#tops-awards",
+    "label": "Tops y Premios",
     "activeClass": "bg-gray-700",
     "type": "riff-valley",
     "requiredRole": "riffvalley",
-    "icon": "fa-solid fa-ranking-star"
+    "icon": "fa-solid fa-ranking-star",
+    "children": [
+      {
+        "to": "/tops",
+        "label": "Tops",
+        "type": "riff-valley",
+        "requiredRole": "riffvalley",
+        "icon": "fa-solid fa-ranking-star"
+      },
+      {
+        "to": "/awards",
+        "label": "Premios",
+        "type": "riff-valley",
+        "requiredRole": "riffvalley",
+        "icon": "fa-solid fa-trophy"
+      }
+    ]
   },
   {
     "to": "/disc-list-error",
