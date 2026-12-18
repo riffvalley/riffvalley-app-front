@@ -27,6 +27,7 @@ export interface NationalRelease {
   releaseDay: string;
   publishAt: string | null;
   link: string | null;
+  image?: string | null;
   approved: boolean;
   createdAt: string;
   discId: string | null;
@@ -52,6 +53,7 @@ export interface UpdateNationalReleaseDto {
   releaseDay?: string;
   publishAt?: string | null;
   link?: string | null;
+  image?: string | null;
   approved?: boolean;
 }
 
