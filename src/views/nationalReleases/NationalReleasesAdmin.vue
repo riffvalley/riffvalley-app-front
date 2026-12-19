@@ -217,6 +217,16 @@
               class="w-full border border-gray-200 dark:border-white/20 dark:bg-rv-darkSurface dark:text-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rv-pink" />
           </div>
 
+          <div>
+            <label for="national-release-image" class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">Imagen (URL)</label>
+            <input id="national-release-image" v-model="editForm.image" type="url" placeholder="https://..."
+              class="w-full border border-gray-200 dark:border-white/20 dark:bg-rv-darkSurface dark:text-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rv-pink" />
+            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Dejalo en blanco para quitar la imagen.</p>
+            <img v-if="editForm.image.trim()" :src="editForm.image" alt="Vista previa de la imagen del lanzamiento"
+              class="mt-2 h-20 w-20 rounded-lg border border-gray-200 dark:border-white/10 object-cover"
+              @error="editForm.image = ''" />
+          </div>
+
         </div>
 
         <div class="flex justify-end gap-2 mt-6">
@@ -388,6 +398,7 @@ import {
   deleteNationalRelease,
   createNationalReleaseBulk,
   type NationalRelease,
+  type UpdateNationalReleaseDto,
   type DiscType,
 } from '@services/national-releases/nationalReleases';
 import SwalService from '@services/swal/SwalService';
@@ -414,7 +425,7 @@ const MONTHS = [
   { value: 12, label: 'Diciembre' },
 ];
 
-const YEARS = [2025, 2026];
+const YEARS = [2025, 2026, 2027];
 
 export default defineComponent({
   name: 'NationalReleasesAdmin',
@@ -529,6 +540,7 @@ export default defineComponent({
       releaseDay: '',
       publishAt: '',
       link: '',
+      image: '',
     });
 
     const openEdit = (release: NationalRelease) => {
@@ -540,13 +552,14 @@ export default defineComponent({
       editForm.releaseDay = release.releaseDay;
       editForm.publishAt = release.publishAt ?? '';
       editForm.link = release.link ?? '';
+      editForm.image = release.image ?? release.disc?.image ?? '';
     };
 
     const handleSaveEdit = async () => {
       if (!editingRelease.value) return;
       saving.value = true;
       try {
-        const dto: Record<string, any> = {};
+        const dto: UpdateNationalReleaseDto = {};
         if (editForm.artistName !== editingRelease.value.artistName) dto.artistName = editForm.artistName;
         if (editForm.discName !== editingRelease.value.discName) dto.discName = editForm.discName;
         if (editForm.discType !== editingRelease.value.discType) dto.discType = editForm.discType;
@@ -556,6 +569,9 @@ export default defineComponent({
         if (editForm.publishAt !== currentPublishAt) dto.publishAt = editForm.publishAt || null;
         const currentLink = editingRelease.value.link ?? '';
         if (editForm.link !== currentLink) dto.link = editForm.link || null;
+        const currentImage = editingRelease.value.image ?? editingRelease.value.disc?.image ?? '';
+        const image = editForm.image.trim();
+        if (image !== currentImage) dto.image = image || null;
 
         const updated = await updateNationalRelease(editingRelease.value.id, dto);
         const idx = releases.value.findIndex(r => r.id === updated.id);
