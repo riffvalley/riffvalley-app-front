@@ -425,7 +425,7 @@ const MONTHS = [
   { value: 12, label: 'Diciembre' },
 ];
 
-const YEARS = [2025, 2026];
+const YEARS = [2025, 2026, 2027];
 
 export default defineComponent({
   name: 'NationalReleasesAdmin',
