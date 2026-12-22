@@ -52,6 +52,7 @@ const PUBLIC_AUTH_ENDPOINTS = [
   "/auth/logout",
   "/auth/forgot-password",
   "/auth/reset-password",
+  "/auth/public-register",
 ];
 
 function isSessionEndpoint(url?: string): boolean {

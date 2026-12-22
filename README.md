@@ -21,6 +21,22 @@ Vite suele servir la app en `http://localhost:5173/`.
 
 La app necesita `VITE_API_BASE_URL` para comunicarse con el backend. Los valores dependen del entorno; solicita la URL correspondiente al equipo.
 
+## Registro público y Cloudflare Turnstile
+
+La pantalla `/register` permite crear una cuenta mediante `POST /api/auth/public-register` usando el cliente HTTP compartido y `VITE_API_BASE_URL` (por defecto `/api`).
+
+Configura la Site Key pública de Cloudflare Turnstile en modo Managed:
+
+```sh
+VITE_CLOUDFLARE_TURNSTILE_SITE_KEY=tu-site-key-publica
+```
+
+- Solo se usa la Site Key en el frontend. La `CLOUDFLARE_TURNSTILE_SECRET_KEY` es exclusiva del backend y nunca debe incluirse en variables `VITE_` ni en el bundle.
+- Sin `VITE_CLOUDFLARE_TURNSTILE_SITE_KEY`, el formulario queda deshabilitado y muestra un aviso de configuración en desarrollo.
+- El widget obtiene el token antes de enviar y el cuerpo de la petición es `{ username, email, password, confirmPassword, turnstileToken }`.
+- `201` con `{ "ok": true }` confirma la creación de la cuenta sin iniciar sesión ni devolver tokens JWT o datos de usuario.
+- `400` cubre datos inválidos, usuario o correo ya registrados y Turnstile rechazado; `429` indica límite de intentos; `503` indica que el servicio de verificación no está disponible. Otros errores muestran un mensaje genérico y permiten reintentar.
+
 ## Comandos principales
 
 - `pnpm run typecheck` — comprueba tipos de TypeScript y Vue.

@@ -89,6 +89,32 @@ describe("App shell composition", () => {
     wrapper.unmount();
   });
 
+  it("keeps public registration standalone and visible when session initialization fails", async () => {
+    await router.push("/register");
+    const wrapper = mountApp();
+    await flushPromises();
+
+    expect(router.currentRoute.value.name).toBe("Register");
+    expect(wrapper.findAllComponents(SidebarMenu)).toHaveLength(0);
+    expect(wrapper.findComponent({ name: "RouterView" }).exists()).toBe(true);
+    wrapper.unmount();
+
+    const authStore = useAuthStore(pinia);
+    authStore.$patch({ authStatus: "error", authInitializationError: "unavailable" });
+    const initializeAuth = vi.spyOn(authStore, "initializeAuth").mockResolvedValue("error");
+    await router.push("/login");
+    await router.push("/register");
+    const errorWrapper = mountApp();
+    await flushPromises();
+
+    expect(errorWrapper.text()).not.toContain("No hemos podido recuperar tu sesión");
+    expect(errorWrapper.findComponent({ name: "RouterView" }).exists()).toBe(true);
+    expect(errorWrapper.findAllComponents(SidebarMenu)).toHaveLength(0);
+
+    errorWrapper.unmount();
+    initializeAuth.mockRestore();
+  });
+
   it("keeps password recovery pages visible when session initialization fails", async () => {
     const authStore = useAuthStore(pinia);
     authStore.$patch({ authStatus: "error", authInitializationError: "unavailable" });

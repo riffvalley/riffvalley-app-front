@@ -94,6 +94,16 @@
           </button>
 
           <p v-if="error" role="alert" class="text-red-500 text-sm text-center">{{ error }}</p>
+
+          <p class="text-center text-sm text-gray-600 dark:text-gray-300">
+            ¿No tienes cuenta?
+            <router-link
+              :to="{ name: 'Register' }"
+              class="font-medium text-rv-blueDark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rv-pink rounded dark:text-blue-300"
+            >
+              Regístrate
+            </router-link>
+          </p>
         </form>
       </div>
     </div>

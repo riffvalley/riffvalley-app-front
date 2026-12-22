@@ -3,7 +3,7 @@
     <p>Comprobando tu sesión…</p>
   </main>
   <main
-    v-else-if="authStore.authStatus === 'error' && route.name !== 'Login' && !isPasswordRecoveryPage && !isStatusPage"
+    v-else-if="authStore.authStatus === 'error' && !isPublicAuthPage && !isStatusPage"
     class="min-h-screen flex items-center justify-center bg-gray-100 px-5 py-10 text-center dark:bg-rv-darkBg sm:px-8"
     role="alert"
   >
@@ -122,6 +122,7 @@ export default defineComponent({
 
     const standalonePageNames = [
       "Login",
+      "Register",
       "ForgotPassword",
       "ResetPassword",
       "Forbidden",
@@ -136,10 +137,13 @@ export default defineComponent({
     const isPasswordRecoveryPage = computed(() =>
       ["ForgotPassword", "ResetPassword"].includes(String(route.name))
     );
+    const isPublicAuthPage = computed(
+      () => route.name === "Login" || isPasswordRecoveryPage.value || route.name === "Register"
+    );
 
     const authReady = computed(() =>
       authStore.authStatus === "authenticated" || authStore.authStatus === "anonymous" ||
-      (authStore.authStatus === "error" && ["Login", "ForgotPassword", "ResetPassword", "Maintenance", "NotFound", "NationalReleasePublic"].includes(String(route.name))),
+      (authStore.authStatus === "error" && ["Login", "Register", "ForgotPassword", "ResetPassword", "Maintenance", "NotFound", "NationalReleasePublic"].includes(String(route.name))),
     );
 
     return {
@@ -147,7 +151,7 @@ export default defineComponent({
       authReady,
       backgroundRoute,
       route,
-      isPasswordRecoveryPage,
+      isPublicAuthPage,
       retrying,
       retryAuthInitialization,
       isStandalonePage,

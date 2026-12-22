@@ -105,4 +105,16 @@ describe("router authentication bootstrap", () => {
     expect(router.currentRoute.value.name).toBe("ResetPassword");
     expect(router.currentRoute.value.meta.requiresAuth).toBeUndefined();
   });
+
+  it("keeps public registration accessible, including during auth bootstrap errors", async () => {
+    await router.push("/register");
+    expect(router.currentRoute.value.name).toBe("Register");
+    expect(router.currentRoute.value.meta.requiresAuth).toBeUndefined();
+
+    await router.push("/login");
+    refresh.mockRejectedValueOnce(new SessionAuthError("Unavailable", "unavailable", 503));
+    setActivePinia(createPinia());
+    await router.push("/register");
+    expect(router.currentRoute.value.name).toBe("Register");
+  });
 });

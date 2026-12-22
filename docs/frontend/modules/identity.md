@@ -8,7 +8,7 @@ La raíz contiene cinco capacidades. Esta organización es la estructura vigente
 
 | Capacidad | Responsabilidad y límites |
 |---|---|
-| **Auth** | Login, restauración, renovación, cierre de sesión y recuperación pública de contraseña; estado Pinia de sesión; protocolo HTTP de sesión y coordinación entre pestañas. El token de recuperación y los campos del formulario viven solo en la vista y no forman parte del estado Auth. Posee la identidad activa, pero no las preferencias de cuenta ni los datos administrativos remotos. |
+| **Auth** | Login, restauración, renovación, cierre de sesión, registro público y recuperación pública de contraseña; estado Pinia de sesión; protocolo HTTP de sesión y coordinación entre pestañas. El token de recuperación, el token de Turnstile y los campos de los formularios viven solo en la vista y no forman parte del estado Auth. Posee la identidad activa, pero no las preferencias de cuenta ni los datos administrativos remotos. |
 | **Account** | Cambio de contraseña y preferencias de la propia cuenta, incluido el store persistido de configuración de dashboard. Auth puede aplicar las preferencias que recibe en el perfil, sin adquirir su ownership. |
 | **Users** | API, contratos y administración de usuarios. Posee la consulta administrativa de usuarios y sus mutaciones; `getRvUsers`/`getSuperusers` y sus tipos también sirven a pantallas legacy consumidoras. No posee el feed ni las estadísticas de actividad. |
 | **Activity** | Feed global de actividad, captura diaria de uso, estadísticas, detalle e inactividad; posee sus API, tipos y queries. Auth solicita la captura diaria y Users solicita la invalidación del dashboard mediante operaciones públicas de Activity. |
@@ -69,6 +69,12 @@ La lista vigente es `user`, `collaborator`, `riffvalley`, `superadmin`, en orden
 - **Caché privada:** `src/app/privateQueryCache.ts` observa identidad, fin de sesión y cambio de acceso administrativo efectivo. Ante esos cambios cancela consultas y limpia la caché de Query; un cambio de permisos se comunica a las otras pestañas para que limpien y vuelvan a comprobar su sesión.
 - **App y Wiki:** esta implementación y su canal pertenecen a Riff Valley App. Se mantiene la decisión de sesiones independientes entre App y Wiki; esta documentación no propone compartir store, renovación ni logout entre ambas aplicaciones.
 
+### Registro público
+
+- **Ruta y navegación:** `/register` (nombre `Register`) es pública, no requiere sesión y usa el layout de autenticación. Login enlaza a ella y la pantalla permite volver a Login. Router la mantiene accesible incluso cuando falla la inicialización de sesión, igual que el resto de pantallas públicas de acceso.
+- **Pantalla y Turnstile:** `src/modules/identity/auth/public-register/RegisterView.vue` compone el formulario y el widget, carga Cloudflare Turnstile en modo Managed mediante `VITE_CLOUDFLARE_TURNSTILE_SITE_KEY` y gestiona token, caducidad, errores, reinicio y limpieza al desmontar. La Secret Key nunca se usa en frontend. Si falta la Site Key, el envío queda deshabilitado y en desarrollo se muestra el aviso de configuración.
+- **Contrato HTTP:** `POST /api/auth/public-register` mediante el cliente Axios compartido (sin Bearer ni renovación de sesión). Body: `{ username, email, password, confirmPassword, turnstileToken }`. `201` devuelve `{ "ok": true }`; no se esperan JWT ni datos de usuario y no se inicia sesión automáticamente. `400` (datos inválidos, usuario/correo ocupados o Turnstile rechazado), `429` (límite de intentos), `503` (verificación no disponible) y fallos de red/otros se traducen a mensajes seguros sin exponer detalles internos.
+
 Los detalles del protocolo, su contrato backend y las decisiones de operación están respaldados por [el código de Auth](../../../src/modules/identity/auth/stores/auth.ts), [el transporte](../../../src/modules/identity/auth/api/sessionAuth.ts), [el coordinador](../../../src/modules/identity/auth/api/sessionAuthCoordinator.ts), [el cliente HTTP](../../../src/services/api/api.ts) y las decisiones históricas de [sesiones renovables](../../../roadmap/renewable-sessions.md). Esta página resume sus contratos vigentes; no sustituye ese registro detallado.
 
 ## Estado y consultas
@@ -103,7 +109,7 @@ Los imports entre archivos del mismo owner son internos y válidos. Para cruces 
 Excepciones delimitadas:
 
 - `main.ts`, `App.vue` y `app/privateQueryCache.ts` componen la aplicación y consumen contratos públicos. Su rol de composition root no habilita imports privados.
-- `src/router/index.ts` importa directamente las vistas/layouts de Identity necesarios para declarar rutas, incluidas Login, Password Change, Recovery, User Management y Activity. La excepción se limita a esos archivos de presentación enumerados en el gate; Router consume Auth y Shared mediante sus entradas públicas.
+- `src/router/index.ts` importa directamente las vistas/layouts de Identity necesarios para declarar rutas, incluidas Login, Register, Password Change, Recovery, User Management y Activity. La excepción se limita a esos archivos de presentación enumerados en el gate; Router consume Auth y Shared mediante sus entradas públicas.
 - Tests del owner pueden importar internals para probar la implementación. Tests externos también pueden hacerlo cuando prueban deliberadamente un detalle concreto de integración o un sujeto aún legacy; se clasifican como tests y no como excepción de producción.
 
 Auth y Activity forman una **dependencia conceptual bidireccional**: Auth llama a Activity para la captura diaria y las consultas de Activity usan el estado Auth. Eso no equivale a un ciclo de imports runtime. El resultado local registrado en FQ-3.5.4 reportó un ciclo type-only en servicios legacy fuera de Identity y ningún ciclo runtime; la comparación incremental quedó informativa por un edge irresuelto en el grafo base. No se presenta como una comprobación nueva de esta tarea ni como validación remota.

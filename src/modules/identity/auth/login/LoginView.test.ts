@@ -20,7 +20,9 @@ import LoginPage from "./LoginView.vue";
 
 function mountLogin() {
   return mount(LoginPage, {
-    global: { stubs: { RouterLink: { template: "<a><slot /></a>" } } },
+    global: {
+      stubs: { RouterLink: { name: "RouterLink", props: ["to"], template: "<a><slot /></a>" } },
+    },
   });
 }
 
@@ -80,6 +82,17 @@ describe("LoginPage", () => {
 
     resolveLogin();
     await flushPromises();
+    wrapper.unmount();
+  });
+
+  it("offers a link to the public registration route", () => {
+    const wrapper = mountLogin();
+    const registerLink = wrapper
+      .findAllComponents({ name: "RouterLink" })
+      .find((link) => link.text().includes("Regístrate"));
+
+    expect(registerLink).toBeDefined();
+    expect(registerLink?.props("to")).toEqual({ name: "Register" });
     wrapper.unmount();
   });
 
