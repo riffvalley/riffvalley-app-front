@@ -118,14 +118,32 @@ watch(completed, async (isCompleted) => {
       class="w-full max-w-md overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-lg dark:border-white/10 dark:bg-rv-darkCard"
       aria-labelledby="register-title"
     >
-      <header
-        class="bg-gradient-to-r from-[#fe7b4a] via-[#a569aa] to-[#1464d0] px-6 py-6 text-center text-white"
+      <div
+        class="relative px-5 pt-4 pb-4 sm:px-6 sm:pt-6 sm:pb-5 text-center bg-gradient-to-b from-[#fe7b4a] via-[#a569aa] to-[#1464d0]"
       >
-        <img src="/LOGO-RIFF-VALLEY.svg" alt="" class="mx-auto mb-2 h-12 w-12" />
-        <p class="font-brand text-2xl tracking-wide">
-          RIFF VALLEY <span class="text-sm">app</span>
-        </p>
-      </header>
+        <img
+          src="/bg-mountains.jpg"
+          alt=""
+          class="absolute bottom-0 left-0 w-full h-full scale-[1.05] origin-bottom pointer-events-none select-none"
+        />
+
+        <div class="relative z-10">
+          <img
+            src="/LOGO-RIFF-VALLEY.svg"
+            alt="Riff Valley Logo"
+            class="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-2 sm:mb-3 drop-shadow"
+          />
+          <div class="flex items-baseline justify-center gap-[2px]">
+            <span class="font-brand text-3xl sm:text-4xl tracking-wide text-white drop-shadow-sm"
+              >RIFF VALLEY</span
+            >
+            <span
+              class="text-sm font-medium tracking-widest lowercase text-white/80 relative top-[2px]"
+              >app</span
+            >
+          </div>
+        </div>
+      </div>
 
       <div class="space-y-4 p-6 sm:p-8">
         <template v-if="completed">
