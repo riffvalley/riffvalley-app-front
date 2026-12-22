@@ -1,12 +1,14 @@
 <template>
-  <div class="p-4 h-full flex flex-col gap-4 dark:bg-rv-darkBg dark:text-gray-200">
+  <div class="p-4 h-full min-w-0 flex flex-col gap-4 text-gray-900 dark:bg-rv-darkBg dark:text-gray-200">
     <div class="flex items-center justify-between">
       <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rv-navy dark:text-white"><i class="fa-solid fa-clipboard-list mr-2"></i>Tablero (versión en desarrollo)</h1>
       <div class="flex gap-2">
-        <button @click="goBack" class="px-3 py-1.5 bg-gray-700 text-white rounded hover:bg-gray-800 text-sm">
+        <button @click="goBack"
+          class="px-3 py-1.5 bg-gray-700 text-white rounded-lg hover:bg-gray-800 text-sm dark:bg-rv-darkCard dark:hover:bg-rv-darkSurface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-purple">
           ← Volver
         </button>
-        <button @click="reload" class="px-3 py-1.5 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm">
+        <button @click="reload"
+          class="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rv-purple">
           Recargar
         </button>
       </div>
@@ -39,7 +41,7 @@
 
     <!-- Loading / error -->
     <p v-if="loading" class="text-sm text-gray-500 dark:text-gray-400">Cargando…</p>
-    <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
+    <p v-if="error" class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
   </div>
 </template>
 
