@@ -303,6 +303,12 @@ const routes: Array<RouteRecordRaw> = [
     component: Login,
   },
   {
+    path: "/register",
+    name: "Register",
+    component: () =>
+      import("@/modules/identity/auth/public-register/RegisterView.vue"),
+  },
+  {
     path: "/forgot-password",
     name: "ForgotPassword",
     component: () => import("@/modules/identity/auth/password-recovery/ForgotPasswordView.vue"),
@@ -470,7 +476,7 @@ router.beforeEach(async (to) => {
   if (authStatus === "error") {
     // Keep the existing password login reachable when session recovery is unavailable.
     if (
-      ["Login", "ForgotPassword", "ResetPassword", "Maintenance", "NotFound"].includes(
+      ["Login", "Register", "ForgotPassword", "ResetPassword", "Maintenance", "NotFound"].includes(
         String(to.name)
       )
     )

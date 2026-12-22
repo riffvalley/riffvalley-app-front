@@ -225,8 +225,17 @@ describe("shared Axios auth refresh", () => {
     await expect(
       api.post("/auth/reset-password", { token: "token", password: "secret" })
     ).rejects.toMatchObject({ response: { status: 401 } });
+    await expect(
+      api.post("/auth/public-register", {
+        username: "new-user",
+        email: "new@example.test",
+        password: "Password1",
+        confirmPassword: "Password1",
+        turnstileToken: "turnstile-token",
+      })
+    ).rejects.toMatchObject({ response: { status: 401 } });
 
-    expect(sentAuthorization).toEqual([undefined, undefined, undefined]);
+    expect(sentAuthorization).toEqual([undefined, undefined, undefined, undefined]);
     expect(refresh).not.toHaveBeenCalled();
     expect(store.isAuthenticated).toBe(true);
   });
