@@ -94,16 +94,6 @@
           </button>
 
           <p v-if="error" role="alert" class="text-red-500 text-sm text-center">{{ error }}</p>
-
-          <p class="text-center text-sm text-gray-600 dark:text-gray-300">
-            ¿No tienes cuenta?
-            <router-link
-              :to="{ name: 'Register' }"
-              class="font-medium text-rv-blueDark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rv-pink rounded dark:text-blue-300"
-            >
-              Regístrate
-            </router-link>
-          </p>
         </form>
       </div>
     </div>
@@ -129,11 +119,12 @@
       </a>
     </div>
 
-    <!-- Solicitud de acceso -->
+    <!-- Registro público -->
     <div class="mt-1.5 sm:mt-3 w-full max-w-sm px-4">
-      <button
-        @click="showAccessRequest = true"
-        class="w-full rounded-2xl bg-white dark:bg-rv-darkCard shadow-md border border-gray-100 dark:border-white/10 hover:-translate-y-[1px] hover:shadow-lg transition-all duration-150 overflow-hidden"
+      <!-- Replica el padding global de button para conservar las dimensiones del enlace. -->
+      <router-link
+        :to="{ name: 'Register' }"
+        class="block w-full rounded-2xl bg-white dark:bg-rv-darkCard shadow-md border border-gray-100 dark:border-white/10 hover:-translate-y-[1px] hover:shadow-lg transition-all duration-150 overflow-hidden p-[0.6em_1.2em]"
       >
         <div class="h-1 w-full bg-gradient-to-r from-[#fe7b4a] via-[#a569aa] to-[#1464d0]"></div>
         <div class="flex items-center gap-3 px-4 py-3">
@@ -147,14 +138,14 @@
               ¿Te gusta lo que ves y quieres votar discos?
             </p>
             <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-300">
-              Solicita acceso a Riff Valley app
+              Regístrate en Riff Valley app
             </p>
           </div>
           <i
             class="fa-solid fa-chevron-right text-xs text-gray-400 dark:text-gray-500 ml-auto flex-shrink-0"
           ></i>
         </div>
-      </button>
+      </router-link>
     </div>
 
     <!-- Redes sociales -->
@@ -270,14 +261,11 @@
 
     <HowToUseModal v-if="showHowToUse" @close="showHowToUse = false" />
   </div>
-
-  <AccessRequestModal v-if="showAccessRequest" @close="showAccessRequest = false" />
 </template>
 
 <script lang="ts">
 import { defineComponent, ref, onMounted, onUnmounted, watch } from "vue";
 import HowToUseModal from "@/components/HowToUseModal.vue";
-import AccessRequestModal from "./components/AccessRequestModal.vue";
 import {
   useLoginBackgroundAnimation,
   type LoginBackgroundMode,
@@ -287,13 +275,12 @@ import { useLoginForm } from "./composables/useLoginForm";
 type BgMode = LoginBackgroundMode;
 
 export default defineComponent({
-  components: { HowToUseModal, AccessRequestModal },
+  components: { HowToUseModal },
   setup() {
     const { username, password, loading, error, handleLogin } = useLoginForm();
     const isBetaEnvironment = import.meta.env.VITE_APP_ENV === "beta";
     const showPassword = ref(false);
     const showHowToUse = ref(false);
-    const showAccessRequest = ref(false);
     const canvasEl = ref<HTMLCanvasElement | null>(null);
     const loginRootEl = ref<HTMLElement | null>(null);
 
@@ -407,7 +394,6 @@ export default defineComponent({
       handleLogin,
       isBetaEnvironment,
       showHowToUse,
-      showAccessRequest,
       isDarkMode,
       toggleDarkMode,
       canvasEl,

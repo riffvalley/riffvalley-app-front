@@ -85,14 +85,19 @@ describe("LoginPage", () => {
     wrapper.unmount();
   });
 
-  it("offers a link to the public registration route", () => {
+  it("replaces the access request card with a direct registration link", () => {
     const wrapper = mountLogin();
-    const registerLink = wrapper
+    const cardLink = wrapper
       .findAllComponents({ name: "RouterLink" })
-      .find((link) => link.text().includes("Regístrate"));
+      .find((link) => link.text().includes("¿Te gusta lo que ves y quieres votar discos?"));
 
-    expect(registerLink).toBeDefined();
-    expect(registerLink?.props("to")).toEqual({ name: "Register" });
+    expect(cardLink).toBeDefined();
+    expect(cardLink?.props("to")).toEqual({ name: "Register" });
+    expect(cardLink?.text()).toContain("Regístrate en Riff Valley app");
+    expect(cardLink?.text()).not.toContain("Solicita acceso");
+    expect(wrapper.text()).not.toContain("¿No tienes cuenta?");
+    expect(wrapper.text()).not.toContain("Solicita acceso a Riff Valley app");
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
     wrapper.unmount();
   });
 
@@ -111,48 +116,20 @@ describe("LoginPage", () => {
     wrapper.unmount();
   });
 
-  it("labels credentials and restores focus after the access dialog closes with Escape", async () => {
+  it("labels credentials and no longer exposes an access request dialog", () => {
     const wrapper = mount(LoginPage, {
       attachTo: document.body,
-      global: { stubs: { RouterLink: { template: "<a><slot /></a>" } } },
+      global: {
+        stubs: { RouterLink: { name: "RouterLink", props: ["to"], template: "<a><slot /></a>" } },
+      },
     });
     const username = wrapper.get("#login-username").element as HTMLInputElement;
     const password = wrapper.get("#login-password").element as HTMLInputElement;
     expect(document.querySelector('label[for="login-username"]')?.control).toBe(username);
     expect(document.querySelector('label[for="login-password"]')?.control).toBe(password);
-
-    const requestButton = wrapper
-      .findAll("button")
-      .find((button) => button.text().includes("Solicita acceso a Riff Valley app"));
-    expect(requestButton).toBeDefined();
-    requestButton!.element.focus();
-    await requestButton!.trigger("click");
-    await wrapper.vm.$nextTick();
-
-    const dialog = document.querySelector('[role="dialog"]');
-    expect(dialog?.getAttribute("aria-modal")).toBe("true");
-    expect(document.activeElement).toBe(document.querySelector('button[aria-label="Cerrar"]'));
-    expect(document.querySelector('label[for="access-request-email"]')?.control).toBe(
-      document.querySelector("#access-request-email")
-    );
-    expect(document.querySelector('label[for="access-request-alias"]')?.control).toBe(
-      document.querySelector("#access-request-alias")
-    );
-
-    document.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true })
-    );
-    expect(document.activeElement).toBe(dialog?.querySelector('button[type="submit"]'));
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
-    expect(document.activeElement).toBe(dialog?.querySelector('button[aria-label="Cerrar"]'));
-
-    username.focus();
-    expect(document.activeElement).toBe(dialog?.querySelector('button[aria-label="Cerrar"]'));
-
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    await wrapper.vm.$nextTick();
     expect(document.querySelector('[role="dialog"]')).toBeNull();
-    expect(document.activeElement).toBe(requestButton!.element);
+    expect(wrapper.text()).not.toContain("Solicita acceso");
+    expect(wrapper.text()).not.toContain("Dinos tu email y un alias");
     wrapper.unmount();
   });
 });
