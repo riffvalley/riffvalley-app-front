@@ -272,6 +272,14 @@
         "type": "management",
         "icon": "fa-solid fa-clipboard-list",
         "requiredRole": "superadmin"
+      },
+      {
+        "to": "/versions/roadmap",
+        "label": "Roadmap",
+        "activeClass": "bg-red-500",
+        "type": "management",
+        "icon": "fa-solid fa-map",
+        "requiredRole": "superadmin"
       }
     ]
   },
