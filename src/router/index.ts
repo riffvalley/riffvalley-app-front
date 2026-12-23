@@ -236,6 +236,13 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, requiresRole: "superadmin" },
   },
   {
+    path: "/versions/roadmap",
+    name: "versions-roadmap",
+    component: () =>
+      import("@/modules/editorial/roadmap/presentation/views/RoadmapManagementView.vue"),
+    meta: { requiresAuth: true, requiresRole: "superadmin" },
+  },
+  {
     path: "/list",
     name: "List",
     component: () => import("@/layouts/list/ListLayout.vue"),
