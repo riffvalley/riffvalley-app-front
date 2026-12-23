@@ -516,9 +516,6 @@ async function removeLabel(label: RoadmapLabel) {
           >
             Roadmap
           </h1>
-          <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
-            Planifica las versiones de Riff Valley y sus objetivos por año.
-          </p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button
